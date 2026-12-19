@@ -1,0 +1,233 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SafeZone — Severity Selection</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#172B3A',
+        'on-primary': '#FFFFFF',
+        'primary-container': '#E6F2FF',
+        'on-primary-container': '#081D2C',
+        'background': '#F4F6F8',
+        'on-background': '#172B3A',
+        'surface': '#FFFFFF',
+        'on-surface': '#172B3A',
+        'surface-container': '#EEF1F6',
+        'surface-container-high': '#DFE3E8',
+        'on-surface-variant': '#43474C',
+        'outline': '#73777C',
+        'outline-variant': '#DFE3E8',
+        'critical': '#D92D35',
+        'on-critical': '#FFFFFF',
+        'critical-container': '#FFEDEB',
+        'on-critical-container': '#68000C',
+        'warning': '#E8A323',
+        'on-warning': '#281800',
+        'warning-container': '#FFEEDB',
+        'on-warning-container': '#442C00',
+        'success': '#16A36A',
+        'on-success': '#002111',
+        'success-text': '#005232',
+        'success-container': '#C0FFD7',
+        'on-success-container': '#003921',
+        'info': '#2876CC',
+        'on-info': '#FFFFFF',
+        'info-container': '#EBF1FF',
+        'on-info-container': '#00315F',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '10px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '20px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'section': '24px',
+        'page-margin': '16px',
+      },
+      fontFamily: {
+        'display': ['"Manrope"', 'sans-serif'],
+        'headline': ['"Manrope"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'mono': ['"Source Code Pro"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '42px', letterSpacing: '-0.5px', fontWeight: '800' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.4px', fontWeight: '800' }],
+        'headline-lg': ['24px', { lineHeight: '30px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-md': ['20px', { lineHeight: '26px', letterSpacing: '-0.15px', fontWeight: '700' }],
+        'title-lg': ['18px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '700' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '14px', letterSpacing: '0.3px', fontWeight: '600' }],
+        'mono-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '600' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+        'surface-enter': '200ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@700;800&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Source+Code+Pro:wght@600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body class="bg-background text-on-background font-body antialiased">
+  <div class="min-h-[884px] max-w-[390px] mx-auto bg-background flex flex-col justify-between" data-stitch-vh="min-h-[884px]===min-h-screen">
+    <div>
+      <!-- Contextual Header -->
+      <header class="bg-surface border-b border-outline-variant px-page-margin py-gutter-md flex items-center justify-between gap-gutter-md sticky top-0 z-20">
+        <div class="flex items-center gap-gutter-md">
+          <a href="../w02-incident-categories/IncidentCategories.html" data-component-id="button-icon" data-component-type="button" data-component-variant="icon" aria-label="Back to Categories" class="inline-flex items-center justify-center w-11 h-11 bg-surface text-on-surface border border-outline-variant rounded-full hover:bg-surface-container transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">arrow_back</span>
+          </a>
+          <div class="flex flex-col">
+            <span class="font-label text-label-sm text-on-surface-variant" data-design-text-token="label-sm">STEP 2 OF 4</span>
+            <h1 class="font-headline text-headline-md text-on-surface" data-design-text-token="headline-md">Select Severity</h1>
+          </div>
+        </div>
+        <span class="font-mono text-mono-md text-primary tabular-nums" data-design-text-token="mono-md">2/4</span>
+      </header>
+
+      <div class="w-full h-1 bg-surface-container-high">
+        <div class="w-2/4 h-1 bg-primary"></div>
+      </div>
+
+      <main class="px-page-margin py-gutter-lg flex flex-col gap-gutter-lg">
+        <!-- Selected Category Context -->
+        <div class="bg-surface border border-outline-variant rounded-md px-gutter-lg py-gutter-md flex items-center justify-between">
+          <div class="flex flex-col">
+            <span class="font-label text-label-sm text-on-surface-variant" data-design-text-token="label-sm">SELECTED CATEGORY</span>
+            <span id="selected-category-label" class="font-title text-title-md text-on-surface" data-design-text-token="title-md">Gas Leak</span>
+          </div>
+          <span id="recommended-pill" class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs bg-primary-container text-on-primary-container rounded-sm font-label text-label-sm">
+            <span data-design-text-token="label-sm">Recommended: CRITICAL</span>
+          </span>
+        </div>
+
+        <!-- Severity Options -->
+        <div class="flex flex-col gap-gutter-md" role="radiogroup" aria-label="Incident severity">
+          <!-- CRITICAL -->
+          <button type="button" onclick="pickSeverity(&#39;CRITICAL&#39;)" id="card-CRITICAL" class="text-left bg-critical-container border-2 border-critical rounded-md p-gutter-lg flex flex-col gap-gutter-sm transition-colors duration-state-change">
+            <div class="flex items-center justify-between gap-gutter-sm">
+              <span data-component-id="badge-critical" data-component-type="badge" data-component-variant="error" class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs bg-critical text-on-critical rounded-sm font-label text-label-sm">
+                <span class="material-symbols-outlined text-[14px]" aria-hidden="true">emergency</span>
+                <span data-design-text-token="label-sm">CRITICAL</span>
+              </span>
+              <span id="rec-tag-CRITICAL" class="font-label text-label-sm text-on-critical-container" data-design-text-token="label-sm">System Recommended</span>
+            </div>
+            <p class="font-title text-title-md text-on-critical-container" data-design-text-token="title-md">Immediate danger requiring emergency notification</p>
+            <p class="font-body text-body-md text-on-critical-container" data-design-text-token="body-md">Broadcasts immediately to everyone assigned to the building without waiting for admin approval.</p>
+          </button>
+
+          <!-- HIGH -->
+          <button type="button" onclick="pickSeverity(&#39;HIGH&#39;)" id="card-HIGH" class="text-left bg-surface border border-outline-variant rounded-md p-gutter-lg flex flex-col gap-gutter-sm hover:bg-surface-container transition-colors duration-state-change">
+            <div class="flex items-center justify-between gap-gutter-sm">
+              <span data-component-id="badge-warning" data-component-type="badge" data-component-variant="warning" class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs bg-warning text-on-warning rounded-sm font-label text-label-sm">
+                <span class="material-symbols-outlined text-[14px]" aria-hidden="true">warning</span>
+                <span data-design-text-token="label-sm">HIGH</span>
+              </span>
+              <span id="rec-tag-HIGH" class="hidden font-label text-label-sm text-on-surface-variant" data-design-text-token="label-sm">System Recommended</span>
+            </div>
+            <p class="font-title text-title-md text-on-surface" data-design-text-token="title-md">Urgent incident requiring rapid intervention</p>
+            <p class="font-body text-body-md text-on-surface-variant" data-design-text-token="body-md">Notifies administrators and safety managers with high-priority push alerts.</p>
+          </button>
+
+          <!-- LOW -->
+          <button type="button" onclick="pickSeverity(&#39;LOW&#39;)" id="card-LOW" class="text-left bg-surface border border-outline-variant rounded-md p-gutter-lg flex flex-col gap-gutter-sm hover:bg-surface-container transition-colors duration-state-change">
+            <div class="flex items-center justify-between gap-gutter-sm">
+              <span data-component-id="badge-info" data-component-type="badge" data-component-variant="status" class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs bg-info-container text-on-info-container rounded-sm font-label text-label-sm">
+                <span data-design-text-token="label-sm">LOW</span>
+              </span>
+              <span id="rec-tag-LOW" class="hidden font-label text-label-sm text-on-surface-variant" data-design-text-token="label-sm">System Recommended</span>
+            </div>
+            <p class="font-title text-title-md text-on-surface" data-design-text-token="title-md">Routine incident without immediate danger</p>
+            <p class="font-body text-body-md text-on-surface-variant" data-design-text-token="body-md">Notifies site administrators for scheduled inspection or maintenance.</p>
+          </button>
+        </div>
+      </main>
+    </div>
+
+    <!-- Sticky Bottom CTA -->
+    <footer class="bg-surface border-t border-outline-variant p-page-margin sticky bottom-0 z-20">
+      <a href="../w04-location-selection/LocationSelection.html" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" class="w-full inline-flex items-center justify-center min-h-[52px] px-gutter-xl py-gutter-md bg-primary text-on-primary rounded font-label text-label-lg hover:opacity-95 transition-opacity duration-state-change">
+        <span data-design-text-token="label-lg">Confirm Severity &amp; Select Location</span>
+      </a>
+    </footer>
+  </div>
+
+  <script>
+    var selectedSeverity = 'CRITICAL';
+    try {
+      var cat = sessionStorage.getItem('sz_category') || 'Gas Leak';
+      var rec = sessionStorage.getItem('sz_recommended_severity') || 'CRITICAL';
+      document.getElementById('selected-category-label').textContent = cat;
+      document.getElementById('recommended-pill').querySelector('span').textContent = 'Recommended: ' + rec;
+      selectedSeverity = sessionStorage.getItem('sz_severity') || rec;
+      pickSeverity(selectedSeverity);
+    } catch (e) {}
+
+    function pickSeverity(level) {
+      selectedSeverity = level;
+      try { sessionStorage.setItem('sz_severity', level); } catch (e) {}
+      var levels = ['CRITICAL', 'HIGH', 'LOW'];
+      for (var i = 0; i < levels.length; i++) {
+        var el = document.getElementById('card-' + levels[i]);
+        if (!el) continue;
+        if (levels[i] === level) {
+          el.classList.remove('border', 'border-outline-variant', 'bg-surface');
+          el.classList.add('border-2');
+          if (level === 'CRITICAL') {
+            el.classList.add('border-critical', 'bg-critical-container');
+          } else if (level === 'HIGH') {
+            el.classList.add('border-warning', 'bg-warning-container');
+          } else {
+            el.classList.add('border-info', 'bg-info-container');
+          }
+        } else {
+          el.classList.remove('border-2', 'border-critical', 'bg-critical-container', 'border-warning', 'bg-warning-container', 'border-info', 'bg-info-container');
+          el.classList.add('border', 'border-outline-variant', 'bg-surface');
+        }
+      }
+    }
+  </script>
+
+
+</body></html>

@@ -1,0 +1,11 @@
+{
+  "name": "safezone",
+  "private": true,
+  "version": "0.1.0",
+  "workspaces": ["apps/*", "services/*", "packages/*"],
+  "scripts": {
+    "api:dev": "npm run start:dev -w @safezone/api",
+    "api:test": "npm test -w @safezone/api",
+    "mobile:start": "npm run start -w @safezone/mobile"
+  }
+}

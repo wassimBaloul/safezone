@@ -1,0 +1,211 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SafeZone — Employee Management</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#172B3A',
+        'on-primary': '#FFFFFF',
+        'primary-container': '#E6F2FF',
+        'on-primary-container': '#081D2C',
+        'background': '#F4F6F8',
+        'on-background': '#172B3A',
+        'surface': '#FFFFFF',
+        'on-surface': '#172B3A',
+        'surface-container': '#EEF1F6',
+        'surface-container-high': '#DFE3E8',
+        'on-surface-variant': '#43474C',
+        'outline': '#73777C',
+        'outline-variant': '#DFE3E8',
+        'critical': '#D92D35',
+        'on-critical': '#FFFFFF',
+        'critical-container': '#FFEDEB',
+        'on-critical-container': '#68000C',
+        'warning': '#E8A323',
+        'on-warning': '#281800',
+        'warning-container': '#FFEEDB',
+        'on-warning-container': '#442C00',
+        'success': '#16A36A',
+        'on-success': '#002111',
+        'success-text': '#005232',
+        'success-container': '#C0FFD7',
+        'on-success-container': '#003921',
+        'info': '#2876CC',
+        'on-info': '#FFFFFF',
+        'info-container': '#EBF1FF',
+        'on-info-container': '#00315F',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '10px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '20px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'section': '24px',
+        'page-margin': '16px',
+      },
+      fontFamily: {
+        'display': ['"Manrope"', 'sans-serif'],
+        'headline': ['"Manrope"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'mono': ['"Source Code Pro"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '42px', letterSpacing: '-0.5px', fontWeight: '800' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.4px', fontWeight: '800' }],
+        'headline-lg': ['24px', { lineHeight: '30px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-md': ['20px', { lineHeight: '26px', letterSpacing: '-0.15px', fontWeight: '700' }],
+        'title-lg': ['18px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '700' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '14px', letterSpacing: '0.3px', fontWeight: '600' }],
+        'mono-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '600' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+        'surface-enter': '200ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@700;800&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Source+Code+Pro:wght@600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body class="bg-background text-on-background font-body antialiased">
+  <div class="min-h-[884px] max-w-[390px] mx-auto bg-background flex flex-col justify-between pb-[84px]" data-stitch-vh="min-h-[884px]===min-h-screen">
+    <div>
+      <!-- Header -->
+      <header class="bg-surface border-b border-outline-variant px-page-margin py-gutter-md flex items-center justify-between sticky top-0 z-20">
+        <div class="flex flex-col">
+          <h1 class="font-headline text-headline-md text-on-surface" data-design-text-token="headline-md">Employees</h1>
+          <span class="font-body text-label-md text-on-surface-variant" data-design-text-token="label-md">286 Active Personnel</span>
+        </div>
+        <span class="px-gutter-sm py-gutter-xs bg-primary-container text-on-primary-container rounded-sm font-label text-label-sm" data-design-text-token="label-sm">RBAC Enabled</span>
+      </header>
+
+      <main class="px-page-margin py-gutter-lg flex flex-col gap-gutter-md">
+        <!-- Search -->
+        <label class="relative flex items-center">
+          <span class="material-symbols-outlined text-outline text-[20px] absolute left-3 pointer-events-none" aria-hidden="true">search</span>
+          <input type="search" placeholder="Search name, ID, role, building..." class="w-full min-h-[44px] pl-10 pr-gutter-md bg-surface text-on-surface border border-outline-variant rounded font-body text-body-md placeholder:text-outline">
+        </label>
+
+        <!-- Employee Directory Cards -->
+        <article class="bg-surface border border-outline-variant rounded-md p-gutter-lg flex flex-col gap-gutter-sm">
+          <div class="flex items-center justify-between">
+            <div class="flex items-center gap-gutter-md">
+              <img src="images/image_1.png" alt="Marcus Vance" class="w-11 h-11 rounded-full object-cover border border-outline-variant">
+              <div class="flex flex-col">
+                <h2 class="font-title text-title-md text-on-surface" data-design-text-token="title-md">Marcus Vance</h2>
+                <span class="font-mono text-mono-md text-on-surface-variant" data-design-text-token="mono-md">EMP-4092</span>
+              </div>
+            </div>
+            <span class="px-gutter-sm py-gutter-xs bg-success-container text-on-success-container rounded-sm font-label text-label-sm" data-design-text-token="label-sm">Active</span>
+          </div>
+          <div class="flex items-center justify-between pt-gutter-xs border-t border-outline-variant">
+            <span class="font-body text-label-md text-on-surface-variant" data-design-text-token="label-md">Worker • Building A • Production</span>
+            <button type="button" onclick="document.getElementById(&#39;emp-dialog&#39;).hidden = false;" class="font-label text-label-sm text-on-critical-container" data-design-text-token="label-sm">Deactivate</button>
+          </div>
+        </article>
+
+        <article class="bg-surface border border-outline-variant rounded-md p-gutter-lg flex flex-col gap-gutter-sm">
+          <div class="flex items-center justify-between">
+            <div class="flex flex-col">
+              <h2 class="font-title text-title-md text-on-surface" data-design-text-token="title-md">Elena Rostova</h2>
+              <span class="font-mono text-mono-md text-on-surface-variant" data-design-text-token="mono-md">EMP-1024</span>
+            </div>
+            <span class="px-gutter-sm py-gutter-xs bg-primary-container text-on-primary-container rounded-sm font-label text-label-sm" data-design-text-token="label-sm">Safety Manager</span>
+          </div>
+          <span class="font-body text-label-md text-on-surface-variant" data-design-text-token="label-md">All Buildings • Safety Command</span>
+        </article>
+
+        <article class="bg-surface border border-outline-variant rounded-md p-gutter-lg flex flex-col gap-gutter-sm">
+          <div class="flex items-center justify-between">
+            <div class="flex flex-col">
+              <h2 class="font-title text-title-md text-on-surface" data-design-text-token="title-md">David Morales</h2>
+              <span class="font-mono text-mono-md text-on-surface-variant" data-design-text-token="mono-md">EMP-2180</span>
+            </div>
+            <span class="px-gutter-sm py-gutter-xs bg-warning-container text-on-warning-container rounded-sm font-label text-label-sm" data-design-text-token="label-sm">Supervisor</span>
+          </div>
+          <span class="font-body text-label-md text-on-surface-variant" data-design-text-token="label-md">Building B • Chemical Storage</span>
+        </article>
+      </main>
+    </div>
+
+    <!-- Confirmation Dialog -->
+    <div id="emp-dialog" hidden role="dialog" aria-modal="true" aria-labelledby="emp-dlg-title" class="fixed inset-0 bg-primary/60 flex items-center justify-center p-page-margin z-50">
+      <div class="bg-surface border border-outline-variant rounded-lg p-gutter-xl max-w-[340px] w-full flex flex-col gap-gutter-md">
+        <h2 id="emp-dlg-title" class="font-headline text-title-lg text-on-surface" data-design-text-token="title-lg">Deactivate Account?</h2>
+        <p class="font-body text-body-md text-on-surface-variant" data-design-text-token="body-md">Marcus Vance (EMP-4092) will immediately lose access to SafeZone reporting and alerts.</p>
+        <div class="grid grid-cols-2 gap-gutter-sm">
+          <button type="button" onclick="document.getElementById(&#39;emp-dialog&#39;).hidden = true;" class="min-h-[44px] bg-surface border border-outline-variant text-on-surface rounded font-label text-label-md">Cancel</button>
+          <button type="button" onclick="document.getElementById(&#39;emp-dialog&#39;).hidden = true;" class="min-h-[44px] bg-critical text-on-critical rounded font-label text-label-md">Deactivate</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Administrator Bottom Navigation (Shell Parity) -->
+    <nav aria-label="Administrator navigation" class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-[390px] bg-surface border-t border-outline-variant px-gutter-sm py-gutter-sm grid grid-cols-5 items-center z-30">
+      <a href="../a01-admin-dashboard/AdminDashboard.html" class="flex flex-col items-center justify-center gap-gutter-xs py-gutter-xs text-on-surface-variant hover:text-primary">
+        <span class="material-symbols-outlined text-[22px]" aria-hidden="true">dashboard</span>
+        <span class="font-label text-label-sm" data-design-text-token="label-sm">Dashboard</span>
+      </a>
+      <a href="../a02-incident-management/IncidentManagement.html" class="flex flex-col items-center justify-center gap-gutter-xs py-gutter-xs text-on-surface-variant hover:text-primary">
+        <span class="material-symbols-outlined text-[22px]" aria-hidden="true">report_problem</span>
+        <span class="font-label text-label-sm" data-design-text-token="label-sm">Incidents</span>
+      </a>
+      <a href="../a04-building-management/BuildingManagement.html" class="flex flex-col items-center justify-center gap-gutter-xs py-gutter-xs text-on-surface-variant hover:text-primary">
+        <span class="material-symbols-outlined text-[22px]" aria-hidden="true">apartment</span>
+        <span class="font-label text-label-sm" data-design-text-token="label-sm">Buildings</span>
+      </a>
+      <a href="../a05-employee-management/EmployeeManagement.html" aria-current="page" class="flex flex-col items-center justify-center gap-gutter-xs py-gutter-xs text-primary">
+        <span class="material-symbols-outlined text-[22px]" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">group</span>
+        <span class="font-label text-label-sm" data-design-text-token="label-sm">Employees</span>
+      </a>
+      <a href="../a08-admin-profile/AdminProfile.html" class="flex flex-col items-center justify-center gap-gutter-xs py-gutter-xs text-on-surface-variant hover:text-primary">
+        <span class="material-symbols-outlined text-[22px]" aria-hidden="true">more_horiz</span>
+        <span class="font-label text-label-sm" data-design-text-token="label-sm">More</span>
+      </a>
+    </nav>
+  </div>
+
+
+</body></html>

@@ -1,0 +1,534 @@
+generator client {
+  provider     = "prisma-client"
+  moduleFormat = "cjs"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum RoleKey {
+  WORKER
+  SUPERVISOR
+  SAFETY_MANAGER
+  ADMIN
+}
+enum IncidentCategory {
+  FIRE_SMOKE
+  GAS_LEAK
+  ELECTRICAL
+  MACHINE_MALFUNCTION
+  WATER_LEAKAGE
+  CHEMICAL_SPILL
+  WORKPLACE_INJURY
+  STRUCTURAL_DAMAGE
+  PHYSICAL_HAZARD
+  NEAR_MISS
+  OTHER
+}
+enum Severity {
+  LOW
+  HIGH
+  CRITICAL
+}
+enum IncidentStatus {
+  SUBMITTED
+  ACKNOWLEDGED
+  UNDER_INVESTIGATION
+  ACTION_IN_PROGRESS
+  RESOLVED
+  REJECTED
+}
+enum EmergencyState {
+  CREATED
+  DISPATCHING
+  ACTIVE
+  ACKNOWLEDGED_BY_USERS
+  UPDATED
+  RESOLVED
+}
+enum NotificationType {
+  INCIDENT_NEW
+  INCIDENT_STATUS
+  EMERGENCY_ALERT
+  EMERGENCY_UPDATE
+  EMERGENCY_ALL_CLEAR
+  ADMIN_MESSAGE
+  ANNOUNCEMENT
+}
+enum DeliveryChannel {
+  PUSH
+  WEBSOCKET
+}
+enum DeliveryStatus {
+  PENDING
+  SENT
+  DELIVERED
+  FAILED
+  NO_DEVICE
+}
+enum OutboxStatus {
+  PENDING
+  PROCESSING
+  DONE
+  FAILED
+}
+enum AttachmentKind {
+  PHOTO
+  VIDEO
+  OTHER
+}
+
+model Organization {
+  id                        String   @id @default(uuid()) @db.Uuid
+  name                      String
+  slug                      String   @unique
+  emergencyOfflineProcedure String?  @map("emergency_offline_procedure")
+  createdAt                 DateTime @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt                 DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz
+
+  buildings     Building[]
+  users         User[]
+  departments   Department[]
+  zones         Zone[]
+  responseTeams ResponseTeam[]
+  floors        Floor[]
+  incidents     Incident[]
+  notifications Notification[]
+
+  @@map("organizations")
+}
+
+model Role {
+  id          String           @id @default(uuid()) @db.Uuid
+  key         RoleKey          @unique
+  name        String
+  users       User[]
+  permissions RolePermission[]
+
+  @@map("roles")
+}
+
+model Permission {
+  id          String           @id @default(uuid()) @db.Uuid
+  key         String           @unique
+  description String?
+  roles       RolePermission[]
+
+  @@map("permissions")
+}
+
+model RolePermission {
+  roleId       String     @map("role_id") @db.Uuid
+  permissionId String     @map("permission_id") @db.Uuid
+  role         Role       @relation(fields: [roleId], references: [id], onDelete: Cascade)
+  permission   Permission @relation(fields: [permissionId], references: [id], onDelete: Cascade)
+
+  @@id([roleId, permissionId])
+  @@map("role_permissions")
+}
+
+model Building {
+  id             String   @id @default(uuid()) @db.Uuid
+  organizationId String   @map("organization_id") @db.Uuid
+  name           String
+  code           String
+  address        String?
+  createdAt      DateTime @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt      DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz
+
+  organization Organization         @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  floors       Floor[]
+  departments  Department[]
+  zones        Zone[]
+  assignments  EmployeeAssignment[]
+  emergencies  EmergencyEvent[]
+
+  @@unique([organizationId, code])
+  @@unique([id, organizationId])
+  @@map("buildings")
+}
+
+model Floor {
+  id             String   @id @default(uuid()) @db.Uuid
+  organizationId String   @map("organization_id") @db.Uuid
+  buildingId     String   @map("building_id") @db.Uuid
+  level          Int
+  name           String
+  createdAt      DateTime @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt      DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz
+
+  organization Organization @relation(fields: [organizationId], references: [id])
+  building     Building     @relation(fields: [buildingId], references: [id], onDelete: Cascade)
+  departments  Department[]
+  zones        Zone[]
+
+  @@unique([buildingId, level])
+  @@unique([id, buildingId])
+  @@map("floors")
+}
+
+model Department {
+  id             String   @id @default(uuid()) @db.Uuid
+  organizationId String   @map("organization_id") @db.Uuid
+  buildingId     String   @map("building_id") @db.Uuid
+  floorId        String   @map("floor_id") @db.Uuid
+  name           String
+  createdAt      DateTime @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt      DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  building     Building     @relation(fields: [buildingId], references: [id])
+  floor        Floor        @relation(fields: [floorId], references: [id], onDelete: Cascade)
+  zones        Zone[]
+  users        User[]
+
+  @@unique([floorId, name])
+  @@unique([id, floorId, buildingId])
+  @@map("departments")
+}
+
+model Zone {
+  id             String   @id @default(uuid()) @db.Uuid
+  organizationId String   @map("organization_id") @db.Uuid
+  buildingId     String   @map("building_id") @db.Uuid
+  floorId        String   @map("floor_id") @db.Uuid
+  departmentId   String   @map("department_id") @db.Uuid
+  name           String
+  code           String
+  qrToken        String   @unique @map("qr_token")
+  createdAt      DateTime @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt      DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  building     Building     @relation(fields: [buildingId], references: [id])
+  floor        Floor        @relation(fields: [floorId], references: [id])
+  department   Department   @relation(fields: [departmentId], references: [id], onDelete: Cascade)
+  incidents    Incident[]
+
+  @@unique([organizationId, code])
+  @@unique([id, departmentId, floorId, buildingId])
+  @@map("zones")
+}
+
+model User {
+  id             String    @id @default(uuid()) @db.Uuid
+  organizationId String    @map("organization_id") @db.Uuid
+  roleId         String    @map("role_id") @db.Uuid
+  departmentId   String?   @map("department_id") @db.Uuid
+  employeeCode   String    @map("employee_code")
+  email          String    @unique
+  fullName       String    @map("full_name")
+  passwordHash   String    @map("password_hash")
+  isActive       Boolean   @default(true) @map("is_active")
+  allBuildings   Boolean   @default(false) @map("all_buildings")
+  locale         String    @default("en")
+  failedLogins   Int       @default(0) @map("failed_logins")
+  lockedUntil    DateTime? @map("locked_until") @db.Timestamptz
+  createdAt      DateTime  @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt      DateTime  @default(now()) @updatedAt @map("updated_at") @db.Timestamptz
+
+  organization    Organization              @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  role            Role                      @relation(fields: [roleId], references: [id])
+  department      Department?               @relation(fields: [departmentId], references: [id], onDelete: SetNull)
+  assignments     EmployeeAssignment[]
+  refreshTokens   RefreshToken[]
+  passwordResets  PasswordReset[]
+  deviceTokens    DeviceToken[]
+  incidents       Incident[]
+  notifications   Notification[]
+  acknowledgments EmergencyAcknowledgment[]
+
+  @@unique([organizationId, employeeCode])
+  @@unique([id, organizationId])
+  @@index([organizationId, isActive])
+  @@map("users")
+}
+
+model RefreshToken {
+  id         String    @id @default(uuid()) @db.Uuid
+  userId     String    @map("user_id") @db.Uuid
+  familyId   String    @map("family_id") @db.Uuid
+  tokenHash  String    @unique @map("token_hash")
+  expiresAt  DateTime  @map("expires_at") @db.Timestamptz
+  revokedAt  DateTime? @map("revoked_at") @db.Timestamptz
+  replacedBy String?   @map("replaced_by") @db.Uuid
+  createdAt  DateTime  @default(now()) @map("created_at") @db.Timestamptz
+  user       User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([familyId])
+  @@map("refresh_tokens")
+}
+
+model PasswordReset {
+  id        String    @id @default(uuid()) @db.Uuid
+  userId    String    @map("user_id") @db.Uuid
+  tokenHash String    @unique @map("token_hash")
+  expiresAt DateTime  @map("expires_at") @db.Timestamptz
+  usedAt    DateTime? @map("used_at") @db.Timestamptz
+  createdAt DateTime  @default(now()) @map("created_at") @db.Timestamptz
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("password_resets")
+}
+
+model EmployeeAssignment {
+  id           String   @id @default(uuid()) @db.Uuid
+  userId       String   @map("user_id") @db.Uuid
+  buildingId   String   @map("building_id") @db.Uuid
+  departmentId String?  @map("department_id") @db.Uuid
+  createdAt    DateTime @default(now()) @map("created_at") @db.Timestamptz
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  building     Building @relation(fields: [buildingId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, buildingId])
+  @@index([buildingId])
+  @@map("employee_assignments")
+}
+
+model ResponseTeam {
+  id             String           @id @default(uuid()) @db.Uuid
+  organizationId String           @map("organization_id") @db.Uuid
+  name           String
+  organization   Organization     @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  assignments    TeamAssignment[]
+
+  @@unique([organizationId, name])
+  @@map("response_teams")
+}
+
+model Incident {
+  id                String           @id @default(uuid()) @db.Uuid
+  refNumber         BigInt           @unique @default(autoincrement()) @map("ref_number")
+  refYear           Int              @default(dbgenerated("(EXTRACT(year FROM now()))::integer")) @map("ref_year")
+  organizationId    String           @map("organization_id") @db.Uuid
+  reporterId        String           @map("reporter_id") @db.Uuid
+  category          IncidentCategory
+  suggestedSeverity Severity         @map("suggested_severity")
+  severity          Severity
+  description       String?
+  buildingId        String           @map("building_id") @db.Uuid
+  floorId           String           @map("floor_id") @db.Uuid
+  departmentId      String           @map("department_id") @db.Uuid
+  zoneId            String           @map("zone_id") @db.Uuid
+  status            IncidentStatus   @default(SUBMITTED)
+  resolutionDetails String?          @map("resolution_details")
+  idempotencyKey    String           @map("idempotency_key")
+  reportedAt        DateTime?        @map("reported_at") @db.Timestamptz
+  createdAt         DateTime         @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt         DateTime         @default(now()) @updatedAt @map("updated_at") @db.Timestamptz
+  resolvedAt        DateTime?        @map("resolved_at") @db.Timestamptz
+
+  organization Organization         @relation(fields: [organizationId], references: [id])
+  reporter     User                 @relation(fields: [reporterId], references: [id])
+  zone         Zone                 @relation(fields: [zoneId], references: [id])
+  attachments  IncidentAttachment[]
+  history      IncidentHistory[]
+  notes        IncidentNote[]
+  teams        TeamAssignment[]
+  emergency    EmergencyEvent?
+  notifications Notification[]
+
+  @@unique([reporterId, idempotencyKey])
+  @@unique([id, organizationId])
+  @@index([organizationId, status, createdAt(sort: Desc)])
+  @@index([buildingId, createdAt(sort: Desc)])
+  @@index([reporterId, createdAt(sort: Desc)])
+  @@map("incidents")
+}
+
+model IncidentAttachment {
+  id           String         @id @default(uuid()) @db.Uuid
+  incidentId   String         @map("incident_id") @db.Uuid
+  uploadedBy   String         @map("uploaded_by") @db.Uuid
+  kind         AttachmentKind
+  storageKey   String         @unique @map("storage_key")
+  originalName String?        @map("original_name")
+  mimeType     String         @map("mime_type")
+  sizeBytes    BigInt         @map("size_bytes")
+  sha256       String?
+  createdAt    DateTime       @default(now()) @map("created_at") @db.Timestamptz
+  incident     Incident       @relation(fields: [incidentId], references: [id], onDelete: Cascade)
+
+  @@index([incidentId])
+  @@map("incident_attachments")
+}
+
+model IncidentHistory {
+  id             String          @id @default(uuid()) @db.Uuid
+  incidentId     String          @map("incident_id") @db.Uuid
+  previousStatus IncidentStatus? @map("previous_status")
+  newStatus      IncidentStatus  @map("new_status")
+  changedBy      String          @map("changed_by") @db.Uuid
+  comment        String?
+  createdAt      DateTime        @default(now()) @map("created_at") @db.Timestamptz
+  incident       Incident        @relation(fields: [incidentId], references: [id], onDelete: Cascade)
+
+  @@index([incidentId, createdAt])
+  @@map("incident_history")
+}
+
+model IncidentNote {
+  id                 String   @id @default(uuid()) @db.Uuid
+  incidentId         String   @map("incident_id") @db.Uuid
+  authorId           String   @map("author_id") @db.Uuid
+  body               String
+  isCorrectiveAction Boolean  @default(false) @map("is_corrective_action")
+  createdAt          DateTime @default(now()) @map("created_at") @db.Timestamptz
+  incident           Incident @relation(fields: [incidentId], references: [id], onDelete: Cascade)
+
+  @@index([incidentId, createdAt])
+  @@map("incident_notes")
+}
+
+model TeamAssignment {
+  id         String       @id @default(uuid()) @db.Uuid
+  incidentId String       @map("incident_id") @db.Uuid
+  teamId     String       @map("team_id") @db.Uuid
+  assignedBy String       @map("assigned_by") @db.Uuid
+  assignedAt DateTime     @default(now()) @map("assigned_at") @db.Timestamptz
+  incident   Incident     @relation(fields: [incidentId], references: [id], onDelete: Cascade)
+  team       ResponseTeam @relation(fields: [teamId], references: [id])
+
+  @@unique([incidentId, teamId])
+  @@map("team_assignments")
+}
+
+model EmergencyEvent {
+  id             String         @id @default(uuid()) @db.Uuid
+  organizationId String         @map("organization_id") @db.Uuid
+  incidentId     String         @unique @map("incident_id") @db.Uuid
+  buildingId     String         @map("building_id") @db.Uuid
+  state          EmergencyState @default(CREATED)
+  instructions   String
+  version        Int            @default(1)
+  startedAt      DateTime       @default(now()) @map("started_at") @db.Timestamptz
+  updatedAt      DateTime       @default(now()) @updatedAt @map("updated_at") @db.Timestamptz
+  resolvedAt     DateTime?      @map("resolved_at") @db.Timestamptz
+  resolvedBy     String?        @map("resolved_by") @db.Uuid
+  allClearMessage String?       @map("all_clear_message")
+
+  incident        Incident                  @relation(fields: [incidentId], references: [id])
+  building        Building                  @relation(fields: [buildingId], references: [id])
+  recipients      EmergencyRecipient[]
+  acknowledgments EmergencyAcknowledgment[]
+  notifications   Notification[]
+
+  @@map("emergency_events")
+}
+
+model EmergencyRecipient {
+  id                String         @id @default(uuid()) @db.Uuid
+  emergencyEventId  String         @map("emergency_event_id") @db.Uuid
+  userId            String         @map("user_id") @db.Uuid
+  createdAt         DateTime       @default(now()) @map("created_at") @db.Timestamptz
+  emergencyEvent    EmergencyEvent @relation(fields: [emergencyEventId], references: [id], onDelete: Cascade)
+
+  @@unique([emergencyEventId, userId])
+  @@index([userId])
+  @@map("emergency_recipients")
+}
+
+model EmergencyAcknowledgment {
+  id               String         @id @default(uuid()) @db.Uuid
+  emergencyEventId String         @map("emergency_event_id") @db.Uuid
+  userId           String         @map("user_id") @db.Uuid
+  acknowledgedAt   DateTime       @default(now()) @map("acknowledged_at") @db.Timestamptz
+  emergencyEvent   EmergencyEvent @relation(fields: [emergencyEventId], references: [id], onDelete: Cascade)
+  user             User           @relation(fields: [userId], references: [id])
+
+  @@unique([emergencyEventId, userId])
+  @@map("emergency_acknowledgments")
+}
+
+model DeviceToken {
+  id         String    @id @default(uuid()) @db.Uuid
+  userId     String    @map("user_id") @db.Uuid
+  token      String    @unique
+  platform   String
+  lastSeenAt DateTime  @default(now()) @map("last_seen_at") @db.Timestamptz
+  revokedAt  DateTime? @map("revoked_at") @db.Timestamptz
+  createdAt  DateTime  @default(now()) @map("created_at") @db.Timestamptz
+  user       User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  deliveries NotificationDelivery[]
+
+  @@map("device_tokens")
+}
+
+model Notification {
+  id               String           @id @default(uuid()) @db.Uuid
+  organizationId   String           @map("organization_id") @db.Uuid
+  userId           String           @map("user_id") @db.Uuid
+  type             NotificationType
+  title            String
+  body             String
+  data             Json             @default("{}")
+  incidentId       String?          @map("incident_id") @db.Uuid
+  emergencyEventId String?          @map("emergency_event_id") @db.Uuid
+  readAt           DateTime?        @map("read_at") @db.Timestamptz
+  createdAt        DateTime         @default(now()) @map("created_at") @db.Timestamptz
+
+  organization   Organization            @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  user           User                    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  incident       Incident?               @relation(fields: [incidentId], references: [id], onDelete: SetNull)
+  emergencyEvent EmergencyEvent?         @relation(fields: [emergencyEventId], references: [id], onDelete: SetNull)
+  deliveries     NotificationDelivery[]
+
+  @@index([userId, createdAt(sort: Desc)])
+  @@index([emergencyEventId])
+  @@map("notifications")
+}
+
+model NotificationDelivery {
+  id               String          @id @default(uuid()) @db.Uuid
+  notificationId   String          @map("notification_id") @db.Uuid
+  deviceTokenId    String?         @map("device_token_id") @db.Uuid
+  channel          DeliveryChannel
+  status           DeliveryStatus  @default(PENDING)
+  attempts         Int             @default(0)
+  lastError        String?         @map("last_error")
+  providerTicketId String?         @map("provider_ticket_id")
+  nextAttemptAt    DateTime?       @map("next_attempt_at") @db.Timestamptz
+  sentAt           DateTime?       @map("sent_at") @db.Timestamptz
+  deliveredAt      DateTime?       @map("delivered_at") @db.Timestamptz
+  createdAt        DateTime        @default(now()) @map("created_at") @db.Timestamptz
+
+  notification Notification @relation(fields: [notificationId], references: [id], onDelete: Cascade)
+  deviceToken  DeviceToken? @relation(fields: [deviceTokenId], references: [id], onDelete: SetNull)
+
+  @@index([notificationId])
+  @@map("notification_deliveries")
+}
+
+model OutboxEvent {
+  id             String       @id @default(uuid()) @db.Uuid
+  organizationId String       @map("organization_id") @db.Uuid
+  type           String
+  payload        Json
+  status         OutboxStatus @default(PENDING)
+  attempts       Int          @default(0)
+  lastError      String?      @map("last_error")
+  availableAt    DateTime     @default(now()) @map("available_at") @db.Timestamptz
+  processedAt    DateTime?    @map("processed_at") @db.Timestamptz
+  createdAt      DateTime     @default(now()) @map("created_at") @db.Timestamptz
+
+  @@map("outbox_events")
+}
+
+model AuditLog {
+  id             String   @id @default(uuid()) @db.Uuid
+  organizationId String?  @map("organization_id") @db.Uuid
+  actorId        String?  @map("actor_id") @db.Uuid
+  action         String
+  entityType     String?  @map("entity_type")
+  entityId       String?  @map("entity_id")
+  metadata       Json     @default("{}")
+  ip             String?
+  createdAt      DateTime @default(now()) @map("created_at") @db.Timestamptz
+
+  @@index([organizationId, createdAt(sort: Desc)])
+  @@index([entityType, entityId])
+  @@map("audit_logs")
+}

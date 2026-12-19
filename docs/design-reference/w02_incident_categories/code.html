@@ -1,0 +1,297 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SafeZone — Incident Categories</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#172B3A',
+        'on-primary': '#FFFFFF',
+        'primary-container': '#E6F2FF',
+        'on-primary-container': '#081D2C',
+        'background': '#F4F6F8',
+        'on-background': '#172B3A',
+        'surface': '#FFFFFF',
+        'on-surface': '#172B3A',
+        'surface-container': '#EEF1F6',
+        'surface-container-high': '#DFE3E8',
+        'on-surface-variant': '#43474C',
+        'outline': '#73777C',
+        'outline-variant': '#DFE3E8',
+        'critical': '#D92D35',
+        'on-critical': '#FFFFFF',
+        'critical-container': '#FFEDEB',
+        'on-critical-container': '#68000C',
+        'warning': '#E8A323',
+        'on-warning': '#281800',
+        'warning-container': '#FFEEDB',
+        'on-warning-container': '#442C00',
+        'success': '#16A36A',
+        'on-success': '#002111',
+        'success-text': '#005232',
+        'success-container': '#C0FFD7',
+        'on-success-container': '#003921',
+        'info': '#2876CC',
+        'on-info': '#FFFFFF',
+        'info-container': '#EBF1FF',
+        'on-info-container': '#00315F',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '10px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '20px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'section': '24px',
+        'page-margin': '16px',
+      },
+      fontFamily: {
+        'display': ['"Manrope"', 'sans-serif'],
+        'headline': ['"Manrope"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'mono': ['"Source Code Pro"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '42px', letterSpacing: '-0.5px', fontWeight: '800' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.4px', fontWeight: '800' }],
+        'headline-lg': ['24px', { lineHeight: '30px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-md': ['20px', { lineHeight: '26px', letterSpacing: '-0.15px', fontWeight: '700' }],
+        'title-lg': ['18px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '700' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '14px', letterSpacing: '0.3px', fontWeight: '600' }],
+        'mono-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '600' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+        'surface-enter': '200ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@700;800&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Source+Code+Pro:wght@600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body class="bg-background text-on-background font-body antialiased">
+  <div class="min-h-[884px] max-w-[390px] mx-auto bg-background flex flex-col" data-stitch-vh="min-h-[884px]===min-h-screen">
+    <!-- Contextual Header -->
+    <header class="bg-surface border-b border-outline-variant px-page-margin py-gutter-md flex items-center justify-between gap-gutter-md sticky top-0 z-20">
+      <div class="flex items-center gap-gutter-md">
+        <a href="../w01-worker-home/WorkerHome.html" data-component-id="button-icon" data-component-type="button" data-component-variant="icon" aria-label="Back to Home" class="inline-flex items-center justify-center w-11 h-11 bg-surface text-on-surface border border-outline-variant rounded-full hover:bg-surface-container transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">arrow_back</span>
+        </a>
+        <div class="flex flex-col">
+          <span class="font-label text-label-sm text-on-surface-variant" data-design-text-token="label-sm">STEP 1 OF 4</span>
+          <h1 class="font-headline text-headline-md text-on-surface" data-design-text-token="headline-md">Select Category</h1>
+        </div>
+      </div>
+      <span class="font-mono text-mono-md text-primary tabular-nums" data-design-text-token="mono-md">1/4</span>
+    </header>
+
+    <!-- Progress Bar -->
+    <div class="w-full h-1 bg-surface-container-high">
+      <div class="w-1/4 h-1 bg-primary"></div>
+    </div>
+
+    <main class="px-page-margin py-gutter-lg flex flex-col gap-gutter-md">
+      <p class="font-body text-body-md text-on-surface-variant" data-design-text-token="body-md">
+        Tap the incident type that best matches what you see.
+      </p>
+
+      <!-- 11 Category Cards -->
+      <div class="grid grid-cols-1 gap-gutter-md" id="category-list">
+        <a href="../w03-severity-selection/SeveritySelection.html" onclick="selectCategory(&#39;Fire / Smoke&#39;, &#39;CRITICAL&#39;)" data-component-id="card-interactive" data-component-type="card" data-component-variant="interactive" class="bg-surface text-on-surface border border-outline-variant rounded-md p-gutter-lg flex items-center justify-between gap-gutter-md hover:bg-surface-container active:scale-[0.99] transition-colors duration-state-change">
+          <div class="flex items-center gap-gutter-md">
+            <div class="w-11 h-11 rounded-md bg-critical-container text-on-critical-container flex items-center justify-center shrink-0">
+              <span class="material-symbols-outlined text-[24px]" aria-hidden="true">local_fire_department</span>
+            </div>
+            <div class="flex flex-col">
+              <h2 class="font-title text-title-md text-on-surface" data-design-text-token="title-md">Fire / Smoke</h2>
+              <p class="font-body text-body-md text-on-surface-variant" data-design-text-token="body-md">Flames, smoke, or burning odor</p>
+            </div>
+          </div>
+          <span class="material-symbols-outlined text-on-surface-variant text-[20px]" aria-hidden="true">chevron_right</span>
+        </a>
+
+        <a href="../w03-severity-selection/SeveritySelection.html" onclick="selectCategory(&#39;Gas Leak&#39;, &#39;CRITICAL&#39;)" data-component-id="card-interactive" data-component-type="card" data-component-variant="interactive" class="bg-surface text-on-surface border border-outline-variant rounded-md p-gutter-lg flex items-center justify-between gap-gutter-md hover:bg-surface-container active:scale-[0.99] transition-colors duration-state-change">
+          <div class="flex items-center gap-gutter-md">
+            <div class="w-11 h-11 rounded-md bg-critical-container text-on-critical-container flex items-center justify-center shrink-0">
+              <span class="material-symbols-outlined text-[24px]" aria-hidden="true">air</span>
+            </div>
+            <div class="flex flex-col">
+              <h2 class="font-title text-title-md text-on-surface" data-design-text-token="title-md">Gas Leak</h2>
+              <p class="font-body text-body-md text-on-surface-variant" data-design-text-token="body-md">Hissing pipe, gas odor, or sensor alarm</p>
+            </div>
+          </div>
+          <span class="material-symbols-outlined text-on-surface-variant text-[20px]" aria-hidden="true">chevron_right</span>
+        </a>
+
+        <a href="../w03-severity-selection/SeveritySelection.html" onclick="selectCategory(&#39;Electrical Incident&#39;, &#39;HIGH&#39;)" data-component-id="card-interactive" data-component-type="card" data-component-variant="interactive" class="bg-surface text-on-surface border border-outline-variant rounded-md p-gutter-lg flex items-center justify-between gap-gutter-md hover:bg-surface-container active:scale-[0.99] transition-colors duration-state-change">
+          <div class="flex items-center gap-gutter-md">
+            <div class="w-11 h-11 rounded-md bg-warning-container text-on-warning-container flex items-center justify-center shrink-0">
+              <span class="material-symbols-outlined text-[24px]" aria-hidden="true">bolt</span>
+            </div>
+            <div class="flex flex-col">
+              <h2 class="font-title text-title-md text-on-surface" data-design-text-token="title-md">Electrical Incident</h2>
+              <p class="font-body text-body-md text-on-surface-variant" data-design-text-token="body-md">Exposed wires, sparks, or panel fault</p>
+            </div>
+          </div>
+          <span class="material-symbols-outlined text-on-surface-variant text-[20px]" aria-hidden="true">chevron_right</span>
+        </a>
+
+        <a href="../w03-severity-selection/SeveritySelection.html" onclick="selectCategory(&#39;Machine Malfunction&#39;, &#39;LOW&#39;)" data-component-id="card-interactive" data-component-type="card" data-component-variant="interactive" class="bg-surface text-on-surface border border-outline-variant rounded-md p-gutter-lg flex items-center justify-between gap-gutter-md hover:bg-surface-container active:scale-[0.99] transition-colors duration-state-change">
+          <div class="flex items-center gap-gutter-md">
+            <div class="w-11 h-11 rounded-md bg-info-container text-on-info-container flex items-center justify-center shrink-0">
+              <span class="material-symbols-outlined text-[24px]" aria-hidden="true">precision_manufacturing</span>
+            </div>
+            <div class="flex flex-col">
+              <h2 class="font-title text-title-md text-on-surface" data-design-text-token="title-md">Machine Malfunction</h2>
+              <p class="font-body text-body-md text-on-surface-variant" data-design-text-token="body-md">Equipment jam, fault, or guard issue</p>
+            </div>
+          </div>
+          <span class="material-symbols-outlined text-on-surface-variant text-[20px]" aria-hidden="true">chevron_right</span>
+        </a>
+
+        <a href="../w03-severity-selection/SeveritySelection.html" onclick="selectCategory(&#39;Water Leakage&#39;, &#39;LOW&#39;)" data-component-id="card-interactive" data-component-type="card" data-component-variant="interactive" class="bg-surface text-on-surface border border-outline-variant rounded-md p-gutter-lg flex items-center justify-between gap-gutter-md hover:bg-surface-container active:scale-[0.99] transition-colors duration-state-change">
+          <div class="flex items-center gap-gutter-md">
+            <div class="w-11 h-11 rounded-md bg-info-container text-on-info-container flex items-center justify-center shrink-0">
+              <span class="material-symbols-outlined text-[24px]" aria-hidden="true">water_drop</span>
+            </div>
+            <div class="flex flex-col">
+              <h2 class="font-title text-title-md text-on-surface" data-design-text-token="title-md">Water Leakage</h2>
+              <p class="font-body text-body-md text-on-surface-variant" data-design-text-token="body-md">Burst pipe, roof leak, or wet floor</p>
+            </div>
+          </div>
+          <span class="material-symbols-outlined text-on-surface-variant text-[20px]" aria-hidden="true">chevron_right</span>
+        </a>
+
+        <a href="../w03-severity-selection/SeveritySelection.html" onclick="selectCategory(&#39;Chemical Spill&#39;, &#39;CRITICAL&#39;)" data-component-id="card-interactive" data-component-type="card" data-component-variant="interactive" class="bg-surface text-on-surface border border-outline-variant rounded-md p-gutter-lg flex items-center justify-between gap-gutter-md hover:bg-surface-container active:scale-[0.99] transition-colors duration-state-change">
+          <div class="flex items-center gap-gutter-md">
+            <div class="w-11 h-11 rounded-md bg-critical-container text-on-critical-container flex items-center justify-center shrink-0">
+              <span class="material-symbols-outlined text-[24px]" aria-hidden="true">science</span>
+            </div>
+            <div class="flex flex-col">
+              <h2 class="font-title text-title-md text-on-surface" data-design-text-token="title-md">Chemical Spill</h2>
+              <p class="font-body text-body-md text-on-surface-variant" data-design-text-token="body-md">Hazardous liquid or container rupture</p>
+            </div>
+          </div>
+          <span class="material-symbols-outlined text-on-surface-variant text-[20px]" aria-hidden="true">chevron_right</span>
+        </a>
+
+        <a href="../w03-severity-selection/SeveritySelection.html" onclick="selectCategory(&#39;Workplace Injury&#39;, &#39;HIGH&#39;)" data-component-id="card-interactive" data-component-type="card" data-component-variant="interactive" class="bg-surface text-on-surface border border-outline-variant rounded-md p-gutter-lg flex items-center justify-between gap-gutter-md hover:bg-surface-container active:scale-[0.99] transition-colors duration-state-change">
+          <div class="flex items-center gap-gutter-md">
+            <div class="w-11 h-11 rounded-md bg-warning-container text-on-warning-container flex items-center justify-center shrink-0">
+              <span class="material-symbols-outlined text-[24px]" aria-hidden="true">personal_injury</span>
+            </div>
+            <div class="flex flex-col">
+              <h2 class="font-title text-title-md text-on-surface" data-design-text-token="title-md">Workplace Injury</h2>
+              <p class="font-body text-body-md text-on-surface-variant" data-design-text-token="body-md">Cut, burn, fall, or medical need</p>
+            </div>
+          </div>
+          <span class="material-symbols-outlined text-on-surface-variant text-[20px]" aria-hidden="true">chevron_right</span>
+        </a>
+
+        <a href="../w03-severity-selection/SeveritySelection.html" onclick="selectCategory(&#39;Structural Damage&#39;, &#39;HIGH&#39;)" data-component-id="card-interactive" data-component-type="card" data-component-variant="interactive" class="bg-surface text-on-surface border border-outline-variant rounded-md p-gutter-lg flex items-center justify-between gap-gutter-md hover:bg-surface-container active:scale-[0.99] transition-colors duration-state-change">
+          <div class="flex items-center gap-gutter-md">
+            <div class="w-11 h-11 rounded-md bg-warning-container text-on-warning-container flex items-center justify-center shrink-0">
+              <span class="material-symbols-outlined text-[24px]" aria-hidden="true">domain_disabled</span>
+            </div>
+            <div class="flex flex-col">
+              <h2 class="font-title text-title-md text-on-surface" data-design-text-token="title-md">Structural Damage</h2>
+              <p class="font-body text-body-md text-on-surface-variant" data-design-text-token="body-md">Cracked wall, racking, or ceiling issue</p>
+            </div>
+          </div>
+          <span class="material-symbols-outlined text-on-surface-variant text-[20px]" aria-hidden="true">chevron_right</span>
+        </a>
+
+        <a href="../w03-severity-selection/SeveritySelection.html" onclick="selectCategory(&#39;Physical Hazard&#39;, &#39;HIGH&#39;)" data-component-id="card-interactive" data-component-type="card" data-component-variant="interactive" class="bg-surface text-on-surface border border-outline-variant rounded-md p-gutter-lg flex items-center justify-between gap-gutter-md hover:bg-surface-container active:scale-[0.99] transition-colors duration-state-change">
+          <div class="flex items-center gap-gutter-md">
+            <div class="w-11 h-11 rounded-md bg-warning-container text-on-warning-container flex items-center justify-center shrink-0">
+              <span class="material-symbols-outlined text-[24px]" aria-hidden="true">warning</span>
+            </div>
+            <div class="flex flex-col">
+              <h2 class="font-title text-title-md text-on-surface" data-design-text-token="title-md">Physical Hazard</h2>
+              <p class="font-body text-body-md text-on-surface-variant" data-design-text-token="body-md">Blocked exit, trip hazard, or falling object</p>
+            </div>
+          </div>
+          <span class="material-symbols-outlined text-on-surface-variant text-[20px]" aria-hidden="true">chevron_right</span>
+        </a>
+
+        <a href="../w03-severity-selection/SeveritySelection.html" onclick="selectCategory(&#39;Near Miss&#39;, &#39;LOW&#39;)" data-component-id="card-interactive" data-component-type="card" data-component-variant="interactive" class="bg-surface text-on-surface border border-outline-variant rounded-md p-gutter-lg flex items-center justify-between gap-gutter-md hover:bg-surface-container active:scale-[0.99] transition-colors duration-state-change">
+          <div class="flex items-center gap-gutter-md">
+            <div class="w-11 h-11 rounded-md bg-info-container text-on-info-container flex items-center justify-center shrink-0">
+              <span class="material-symbols-outlined text-[24px]" aria-hidden="true">visibility</span>
+            </div>
+            <div class="flex flex-col">
+              <h2 class="font-title text-title-md text-on-surface" data-design-text-token="title-md">Near Miss</h2>
+              <p class="font-body text-body-md text-on-surface-variant" data-design-text-token="body-md">Unsafe event with no injury or damage</p>
+            </div>
+          </div>
+          <span class="material-symbols-outlined text-on-surface-variant text-[20px]" aria-hidden="true">chevron_right</span>
+        </a>
+
+        <a href="../w03-severity-selection/SeveritySelection.html" onclick="selectCategory(&#39;Other&#39;, &#39;LOW&#39;)" data-component-id="card-interactive" data-component-type="card" data-component-variant="interactive" class="bg-surface text-on-surface border border-outline-variant rounded-md p-gutter-lg flex items-center justify-between gap-gutter-md hover:bg-surface-container active:scale-[0.99] transition-colors duration-state-change">
+          <div class="flex items-center gap-gutter-md">
+            <div class="w-11 h-11 rounded-md bg-surface-container text-on-surface flex items-center justify-center shrink-0">
+              <span class="material-symbols-outlined text-[24px]" aria-hidden="true">more_horiz</span>
+            </div>
+            <div class="flex flex-col">
+              <h2 class="font-title text-title-md text-on-surface" data-design-text-token="title-md">Other</h2>
+              <p class="font-body text-body-md text-on-surface-variant" data-design-text-token="body-md">Any other safety concern</p>
+            </div>
+          </div>
+          <span class="material-symbols-outlined text-on-surface-variant text-[20px]" aria-hidden="true">chevron_right</span>
+        </a>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    function selectCategory(category, recommendedSeverity) {
+      try {
+        sessionStorage.setItem('sz_category', category);
+        sessionStorage.setItem('sz_recommended_severity', recommendedSeverity);
+        sessionStorage.setItem('sz_severity', recommendedSeverity);
+      } catch (e) {}
+    }
+  </script>
+
+
+</body></html>
