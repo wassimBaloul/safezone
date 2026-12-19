@@ -7,14 +7,18 @@ import { JwtAuthGuard, PermissionsGuard } from './common/guards';
 import { HealthController } from './health/health.controller';
 import { PrismaModule } from './prisma/prisma.module';
 import { UsersModule } from './users/users.module';
+import { LocationsModule } from './locations/locations.module';
+import { IncidentsModule } from './incidents/incidents.module';
+import { NotificationsModule } from './notifications/notifications.module';
+import { DevicesController } from './devices/devices.controller';
 
 @Module({
   imports: [ThrottlerModule.forRoot({
       throttlers: [{ ttl: 60_000, limit: 120 }],
       // Test-only escape hatch; can never be active in production.
       skipIf: () => process.env.NODE_ENV !== 'production' && process.env.RATE_LIMIT_DISABLED === 'true',
-    }), PrismaModule, CommonModule, AuthModule, UsersModule],
-  controllers: [HealthController],
+    }), PrismaModule, CommonModule, AuthModule, UsersModule, LocationsModule, NotificationsModule, IncidentsModule],
+  controllers: [HealthController, DevicesController],
   providers: [
     // Order matters: throttle -> authenticate -> authorize. Every route is private unless @Public().
     { provide: APP_GUARD, useClass: ThrottlerGuard },

@@ -19,17 +19,34 @@ Legend: ✅ implemented and tested · 🔜 planned (next phases)
 | ✅ | `PATCH /users/:id/active` | deactivate revokes sessions, audited |
 | 🔜 | `POST /users`, `PATCH /users/:id`, `PUT /users/:id/assignments` | |
 
-## Locations (🔜)
-`GET /locations/tree`, CRUD for `buildings|floors|departments|zones`, `GET /zones/:id/qr`, `POST /locations/resolve-qr` (`{token}` → full hierarchy, org-scoped).
+## Locations
+| | | |
+|---|---|---|
+| ✅ | `GET /locations/tree` | buildings the caller may access, full hierarchy, **no QR tokens** |
+| ✅ | `POST /locations/resolve-qr` | `{token}` or `safezone://zone/<token>` → hierarchy. 404 unknown/foreign org, 403 other building |
+| ✅ | `POST /locations/buildings`, `PATCH/DELETE /locations/buildings/:id` | `location:manage`. Delete blocked (409) with incident history or assigned staff |
+| ✅ | `POST /locations/buildings/:id/floors`, `PATCH/DELETE /locations/floors/:id` | |
+| ✅ | `POST /locations/floors/:id/departments`, `PATCH/DELETE /locations/departments/:id` | |
+| ✅ | `POST /locations/departments/:id/zones`, `PATCH/DELETE /locations/zones/:id` | |
+| ✅ | `GET /locations/zones/:id/qr`, `POST /locations/zones/:id/qr/rotate` | payload to render as QR; rotate kills printed codes |
 
-## Incidents (🔜)
-`POST /incidents` (Idempotency-Key), `GET /incidents` (filters), `GET /incidents/mine`, `GET /incidents/:id`, `POST /incidents/:id/attachments`, `GET /attachments/:id` (signed, authorized), `POST /incidents/:id/{acknowledge,assign,notes,status}`, `GET /severity/suggest?category=`.
+## Incidents
+| | | |
+|---|---|---|
+| ✅ | `GET /incidents/severity-suggestion?category=` | suggestion only |
+| ✅ | `POST /incidents` | header `Idempotency-Key` required. 201 created / 200 replay. Description optional only for CRITICAL |
+| ✅ | `GET /incidents/mine`, `GET /incidents`, `GET /incidents/:id` | filters: severity, status, buildingId, search, page, pageSize. Scoped by role/building/org; out-of-scope = 404 |
+| ✅ | `POST /incidents/:id/acknowledge` · `/status` · `/assign` · `/notes` | transition table enforced, history recorded, resolve does not touch the emergency |
+| 🔜 | `POST /incidents/:id/attachments`, `GET /attachments/:id` | needs object storage |
 
 ## Emergencies (🔜)
 `GET /emergencies/active`, `GET /emergencies/:id` (acknowledgment stats), `POST /emergencies/:id/{ack,instructions,all-clear}`.
 
-## Notifications & devices (🔜)
-`GET /notifications`, `POST /notifications/:id/read`, `POST /devices` (register push token), `DELETE /devices/:token`.
+## Notifications & devices
+| | | |
+|---|---|---|
+| ✅ | `GET /notifications`, `POST /notifications/:id/read`, `POST /notifications/read-all` | own only |
+| ✅ | `POST /devices`, `DELETE /devices` | register / revoke push token (a token belongs to one user) |
 
 ## Realtime (🔜)
 Socket.IO namespace `/realtime`, JWT in handshake auth, server-side room joins (`org:`, `building:`, `user:`) derived from the DB, never from client-supplied ids.
