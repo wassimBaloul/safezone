@@ -37,7 +37,8 @@ Legend: ✅ implemented and tested · 🔜 planned (next phases)
 | ✅ | `POST /incidents` | header `Idempotency-Key` required. 201 created / 200 replay. Description optional only for CRITICAL |
 | ✅ | `GET /incidents/mine`, `GET /incidents`, `GET /incidents/:id` | filters: severity, status, buildingId, search, page, pageSize. Scoped by role/building/org; out-of-scope = 404 |
 | ✅ | `POST /incidents/:id/acknowledge` · `/status` · `/assign` · `/notes` | transition table enforced, history recorded, resolve does not touch the emergency |
-| 🔜 | `POST /incidents/:id/attachments`, `GET /attachments/:id` | needs object storage |
+| ✅ | `POST /incidents/:id/attachments` | multipart field `file`. Type decided from file **content** (JPEG/PNG/WebP/HEIC photos ≤12 MB, MP4/MOV ≤40 MB), max 8 per incident, reporter or in-scope manager, not on closed incidents |
+| ✅ | `GET /attachments/:id` | same visibility as the incident, else 404. Streams through the API with `nosniff` + sandbox CSP. No public URLs |
 
 ## Emergencies
 | | | |
@@ -55,8 +56,18 @@ Legend: ✅ implemented and tested · 🔜 planned (next phases)
 | ✅ | `GET /notifications`, `POST /notifications/:id/read`, `POST /notifications/read-all` | own only |
 | ✅ | `POST /devices`, `DELETE /devices` | register / revoke push token (a token belongs to one user) |
 
-## Realtime (🔜)
-Socket.IO namespace `/realtime`, JWT in handshake auth, server-side room joins (`org:`, `building:`, `user:`) derived from the DB, never from client-supplied ids.
+## Realtime ✅
+Socket.IO namespace `/realtime`. Connect with `auth: { token: <access token> }`; on success the server emits `ready`, otherwise `unauthorized` and disconnects. Rooms are derived server-side from the database (clients cannot join rooms). A socket is closed when its access token expires or the account is deactivated: refresh the token and reconnect, then re-sync over REST.
+
+| Event | Audience | Payload (signals only, no free text) |
+|---|---|---|
+| `incident.created` / `incident.updated` | org-wide readers, building supervisors, the reporter | `incidentId, reference, severity, status, buildingId` |
+| `emergency.created` | every targeted user + supervisors of that building | `emergencyId, incidentId, incidentRef, buildingId, categoryLabel, breadcrumb, instructions` |
+| `emergency.updated` / `emergency.resolved` | same | adds `instructions` / `allClearMessage` |
+| `emergency.acknowledged` | supervisors of that building only | `emergencyId, buildingId` |
+| `notification.new` | the affected users | ids only; fetch `GET /notifications` |
+
+**Reconnect/sync recipe:** on every (re)connect call `GET /emergencies/active`, `GET /notifications` and refresh visible lists. Missed events never matter because the database is the source of truth.
 
 ## Analytics (🔜)
 `GET /analytics/summary?period=`.

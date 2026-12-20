@@ -6,6 +6,7 @@ import { Prisma } from '../generated/prisma/client';
 import { NotificationsService } from '../notifications/notifications.service';
 import { PrismaService } from '../prisma/prisma.service';
 import { bestDeliveryStatus } from '../push/outbox.worker';
+import { RealtimeService, rooms } from '../realtime/realtime.service';
 
 const include = {
   incident: { include: { zone: { include: { building: true, floor: true, department: true } } } },
@@ -13,7 +14,7 @@ const include = {
 
 @Injectable()
 export class EmergenciesService {
-  constructor(private prisma: PrismaService, private notifications: NotificationsService, private audit: AuditService) {}
+  constructor(private prisma: PrismaService, private notifications: NotificationsService, private audit: AuditService, private realtime: RealtimeService) {}
 
   private canSupervise(u: AuthUser, buildingId: string) { return u.permissions.has('emergency:view') && canAccessBuilding(u, buildingId); }
 
@@ -94,25 +95,30 @@ export class EmergenciesService {
   async acknowledge(u: AuthUser, id: string) {
     const { e } = await this.load(u, id);
     if (e.state === 'RESOLVED') throw new ConflictException('This emergency has already been cleared');
+    let fresh = false;
     await this.prisma.$transaction(async (tx) => {
       const existing = await tx.emergencyAcknowledgment.findUnique({ where: { emergencyEventId_userId: { emergencyEventId: id, userId: u.id } } });
       if (existing) return; // idempotent: keep the ORIGINAL acknowledgment time
+      fresh = true;
       await tx.emergencyAcknowledgment.create({ data: { emergencyEventId: id, userId: u.id } });
       await tx.emergencyEvent.updateMany({ where: { id, state: 'ACTIVE' }, data: { state: 'ACKNOWLEDGED_BY_USERS' } });
       await this.audit.record({ organizationId: u.organizationId, actorId: u.id, action: 'emergency.acknowledged', entityType: 'emergency', entityId: id }, tx);
     });
+    if (fresh) this.realtime.emit([rooms.emergencyBuilding(e.buildingId)], 'emergency.acknowledged', { emergencyId: id, buildingId: e.buildingId });
     return this.get(u, id);
   }
 
   async updateInstructions(u: AuthUser, id: string, instructions: string) {
     const { e } = await this.load(u, id);
     if (!this.canSupervise(u, e.buildingId)) throw new ForbiddenException();
+    let to: string[] = [];
     await this.prisma.$transaction(async (tx) => {
       const upd = await tx.emergencyEvent.updateMany({ where: { id, state: { not: 'RESOLVED' } }, data: { instructions, state: 'UPDATED', version: { increment: 1 } } });
       if (upd.count !== 1) throw new ConflictException('This emergency has already been cleared');
-      await this.fanOut(tx, u, id, e, 'EMERGENCY_UPDATE', 'EMERGENCY UPDATE', instructions, { instructions });
+      to = await this.fanOut(tx, u, id, e, 'EMERGENCY_UPDATE', 'EMERGENCY UPDATE', instructions, { instructions });
       await this.audit.record({ organizationId: u.organizationId, actorId: u.id, action: 'emergency.instructions_updated', entityType: 'emergency', entityId: id }, tx);
     });
+    this.publishEmergency('emergency.updated', e, to, { instructions });
     return this.get(u, id);
   }
 
@@ -121,16 +127,24 @@ export class EmergenciesService {
     const { e } = await this.load(u, id);
     if (!this.canSupervise(u, e.buildingId)) throw new ForbiddenException();
     const text = message?.trim() || 'The emergency has been cleared. It is safe to resume normal activity.';
+    let to: string[] = [];
     await this.prisma.$transaction(async (tx) => {
       const upd = await tx.emergencyEvent.updateMany({ where: { id, state: { not: 'RESOLVED' } }, data: { state: 'RESOLVED', resolvedAt: new Date(), resolvedBy: u.id, allClearMessage: text } });
       if (upd.count !== 1) throw new ConflictException('This emergency has already been cleared');
-      await this.fanOut(tx, u, id, e, 'EMERGENCY_ALL_CLEAR', 'ALL CLEAR', text, { allClearMessage: text });
+      to = await this.fanOut(tx, u, id, e, 'EMERGENCY_ALL_CLEAR', 'ALL CLEAR', text, { allClearMessage: text });
       await this.audit.record({ organizationId: u.organizationId, actorId: u.id, action: 'emergency.all_clear', entityType: 'emergency', entityId: id }, tx);
     });
+    this.publishEmergency('emergency.resolved', e, to, { allClearMessage: text });
     return this.get(u, id);
   }
 
-  private async fanOut(tx: Prisma.TransactionClient, u: AuthUser, id: string, e: any, type: 'EMERGENCY_UPDATE' | 'EMERGENCY_ALL_CLEAR', title: string, body: string, extra: Record<string, unknown>) {
+  private publishEmergency(event: string, e: any, recipientIds: string[], extra: Record<string, unknown>) {
+    const s = this.shape(e);
+    this.realtime.emit([...recipientIds.map(rooms.user), rooms.emergencyBuilding(e.buildingId)], event, { emergencyId: e.id, incidentId: e.incidentId, incidentRef: s.incident.reference, buildingId: e.buildingId, breadcrumb: s.location.breadcrumb, ...extra });
+    this.realtime.emit(recipientIds.map(rooms.user), 'notification.new', { emergencyId: e.id });
+  }
+
+  private async fanOut(tx: Prisma.TransactionClient, u: AuthUser, id: string, e: any, type: 'EMERGENCY_UPDATE' | 'EMERGENCY_ALL_CLEAR', title: string, body: string, extra: Record<string, unknown>): Promise<string[]> {
     const recipients = (await tx.emergencyRecipient.findMany({ where: { emergencyEventId: id }, select: { userId: true } })).map((r) => r.userId);
     const s = this.shape(e);
     await this.notifications.createFor(tx, {
@@ -139,5 +153,6 @@ export class EmergenciesService {
       data: { incidentRef: s.incident.reference, emergencyEventId: id, incidentId: e.incidentId, breadcrumb: s.location.breadcrumb, ...extra },
     });
     await tx.outboxEvent.create({ data: { organizationId: u.organizationId, type: 'notifications.dispatch', payload: { incidentId: e.incidentId, emergencyEventId: null } } });
+    return recipients;
   }
 }

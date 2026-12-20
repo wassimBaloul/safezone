@@ -5,13 +5,14 @@ import { AuthUser } from '../common/auth-user';
 import { CurrentUser, RequirePermissions } from '../common/decorators';
 import { ZodPipe } from '../common/zod.pipe';
 import { PrismaService } from '../prisma/prisma.service';
+import { RealtimeService } from '../realtime/realtime.service';
 
 const activeBody = z.object({ isActive: z.boolean() });
 
 @Controller('users')
 @RequirePermissions('user:manage')
 export class UsersController {
-  constructor(private prisma: PrismaService, private audit: AuditService) {}
+  constructor(private prisma: PrismaService, private audit: AuditService, private realtime: RealtimeService) {}
 
   @Get()
   async list(@CurrentUser() me: AuthUser) {
@@ -34,6 +35,7 @@ export class UsersController {
       if (!b.isActive) await tx.refreshToken.updateMany({ where: { userId: id, revokedAt: null }, data: { revokedAt: new Date() } });
       await this.audit.record({ organizationId: me.organizationId, actorId: me.id, action: b.isActive ? 'user.activated' : 'user.deactivated', entityType: 'user', entityId: id }, tx);
     });
+    if (!b.isActive) this.realtime.disconnectUser(id);
     return { id, isActive: b.isActive };
   }
 }

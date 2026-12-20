@@ -23,6 +23,8 @@ export async function createTestDatabase(name: string): Promise<string> {
 export async function bootApp(databaseUrl: string, opts: { push?: unknown } = {}): Promise<INestApplication> {
   process.env.NODE_ENV = 'test';
   process.env.RATE_LIMIT_DISABLED = 'true';
+  process.env.STORAGE_DRIVER = 'local';
+  process.env.STORAGE_LOCAL_DIR = process.env.STORAGE_LOCAL_DIR ?? require('path').join(require('os').tmpdir(), 'safezone-test-storage');
   process.env.DATABASE_URL = databaseUrl;
   process.env.JWT_ACCESS_SECRET = 'test-secret-test-secret-test-secret-123456';
   const { resetEnvCache } = await import('../src/config/env');

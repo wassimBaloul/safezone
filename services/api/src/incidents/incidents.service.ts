@@ -6,6 +6,7 @@ import { IncidentCategory, IncidentStatus, Prisma, Severity } from '../generated
 import { LocationsService } from '../locations/locations.service';
 import { NotificationsService } from '../notifications/notifications.service';
 import { PrismaService } from '../prisma/prisma.service';
+import { RealtimeService, rooms } from '../realtime/realtime.service';
 
 export const DEFAULT_EMERGENCY_INSTRUCTIONS =
   "Follow the site's emergency instructions and move away from the affected area immediately. Proceed to the nearest assembly point.";
@@ -31,7 +32,7 @@ const listInclude = {
 
 @Injectable()
 export class IncidentsService {
-  constructor(private prisma: PrismaService, private locations: LocationsService, private notifications: NotificationsService, private audit: AuditService) {}
+  constructor(private prisma: PrismaService, private locations: LocationsService, private notifications: NotificationsService, private audit: AuditService, private realtime: RealtimeService) {}
 
   suggestSeverity(category: IncidentCategory) { return { category, suggested: SUGGESTED_SEVERITY[category], note: 'Suggestion only; the reporter decides.' }; }
 
@@ -43,6 +44,7 @@ export class IncidentsService {
     const loc = await this.locations.validate(user, dto);
     if (!dto.description?.trim() && dto.severity !== 'CRITICAL') throw new BadRequestException('Description is required unless the incident is CRITICAL');
 
+    const alerted: string[] = []; const notified: string[] = []; let emergencyIdOut: string | undefined;
     try {
       const id = await this.prisma.$transaction(async (tx) => {
         const incident = await tx.incident.create({
@@ -73,7 +75,7 @@ export class IncidentsService {
           const emergency = await tx.emergencyEvent.create({
             data: { organizationId: user.organizationId, incidentId: incident.id, buildingId: dto.buildingId, instructions: DEFAULT_EMERGENCY_INSTRUCTIONS },
           });
-          emergencyId = emergency.id;
+          emergencyId = emergency.id; emergencyIdOut = emergency.id; alerted.push(...buildingUsers);
           await tx.emergencyRecipient.createMany({ data: buildingUsers.map((userId) => ({ emergencyEventId: emergency.id, userId })) });
           await this.notifications.createFor(tx, {
             ...common, emergencyEventId: emergency.id, userIds: buildingUsers, type: 'EMERGENCY_ALERT',
@@ -82,6 +84,7 @@ export class IncidentsService {
           });
           staffRecipients = staffRecipients.filter((s) => !buildingUsers.includes(s)); // already alerted as emergency recipients
         }
+        notified.push(...alerted, ...staffRecipients);
 
         await this.notifications.createFor(tx, {
           ...common, userIds: staffRecipients, type: 'INCIDENT_NEW',
@@ -93,7 +96,16 @@ export class IncidentsService {
         await this.audit.record({ organizationId: user.organizationId, actorId: user.id, action: 'incident.created', entityType: 'incident', entityId: incident.id, metadata: { severity: dto.severity, category: dto.category, suggested: SUGGESTED_SEVERITY[dto.category], emergencyEventId: emergencyId ?? null } }, tx);
         return incident.id;
       });
-      return { created: true, incident: await this.summary(id) };
+      const summary = await this.summary(id);
+      this.publishIncident(user.organizationId, 'incident.created', summary, [user.id]);
+      if (emergencyIdOut) {
+        this.realtime.emit([...alerted.map(rooms.user), rooms.emergencyBuilding(dto.buildingId)], 'emergency.created', {
+          emergencyId: emergencyIdOut, incidentId: id, incidentRef: summary.reference, buildingId: dto.buildingId,
+          categoryLabel: summary.categoryLabel, breadcrumb: summary.location.breadcrumb, instructions: DEFAULT_EMERGENCY_INSTRUCTIONS,
+        });
+      }
+      this.realtime.emit(notified.map(rooms.user), 'notification.new', { incidentId: id });
+      return { created: true, incident: summary };
     } catch (e: any) {
       if (e?.code === 'P2002') { // lost a race with a concurrent retry of the same submission
         const again = await this.findByKey(user.id, idempotencyKey);
@@ -101,6 +113,13 @@ export class IncidentsService {
       }
       throw e;
     }
+  }
+
+  /** Signals only (ids/status/severity): details are fetched over REST where scope is enforced again. */
+  private publishIncident(orgId: string, event: string, i: { id: string; reference: string; severity: Severity; status: IncidentStatus; location: { buildingId: string } }, extraUsers: string[] = []) {
+    this.realtime.emit([rooms.incidentsOrg(orgId), rooms.incidentsBuilding(i.location.buildingId), ...extraUsers.map(rooms.user)], event, {
+      incidentId: i.id, reference: i.reference, severity: i.severity, status: i.status, buildingId: i.location.buildingId,
+    });
   }
 
   private findByKey(reporterId: string, key: string) {
@@ -141,6 +160,11 @@ export class IncidentsService {
       this.prisma.incident.count({ where: { AND: [where, { status: { notIn: ['RESOLVED', 'REJECTED'] } }] } }),
     ]);
     return { total, open, page: q.page, pageSize: q.pageSize, items: rows.map((r) => this.shape(r)) };
+  }
+
+  /** True when the caller may read this incident (own, building-scoped or org-wide, always within their organization). */
+  async canRead(user: AuthUser, id: string): Promise<boolean> {
+    return !!(await this.prisma.incident.findFirst({ where: { AND: [{ id }, this.scope(user)] }, select: { id: true } }));
   }
 
   async get(user: AuthUser, id: string) {
@@ -211,7 +235,10 @@ export class IncidentsService {
       }
       await this.audit.record({ organizationId: user.organizationId, actorId: user.id, action: 'incident.status_changed', entityType: 'incident', entityId: id, metadata: { from: inc.status, to } }, tx);
     });
-    return this.get(user, id);
+    const after = await this.get(user, id);
+    this.publishIncident(user.organizationId, 'incident.updated', after, [inc.reporterId]);
+    if (inc.reporterId !== user.id) this.realtime.emit([rooms.user(inc.reporterId)], 'notification.new', { incidentId: id });
+    return after;
   }
 
   async assignTeam(user: AuthUser, id: string, teamId: string) {
@@ -220,13 +247,17 @@ export class IncidentsService {
     if (!team) throw new BadRequestException('Unknown response team');
     await this.prisma.teamAssignment.upsert({ where: { incidentId_teamId: { incidentId: id, teamId } }, update: {}, create: { incidentId: id, teamId, assignedBy: user.id } });
     await this.audit.record({ organizationId: user.organizationId, actorId: user.id, action: 'incident.team_assigned', entityType: 'incident', entityId: id, metadata: { teamId } });
-    return this.get(user, id);
+    const after = await this.get(user, id);
+    this.publishIncident(user.organizationId, 'incident.updated', after);
+    return after;
   }
 
   async addNote(user: AuthUser, id: string, body: string, isCorrectiveAction: boolean) {
     await this.manageable(user, id);
     await this.prisma.incidentNote.create({ data: { incidentId: id, authorId: user.id, body, isCorrectiveAction } });
     await this.audit.record({ organizationId: user.organizationId, actorId: user.id, action: 'incident.note_added', entityType: 'incident', entityId: id, metadata: { isCorrectiveAction } });
-    return this.get(user, id);
+    const after = await this.get(user, id);
+    this.publishIncident(user.organizationId, 'incident.updated', after);
+    return after;
   }
 }
