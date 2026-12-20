@@ -2,7 +2,7 @@
 
 Industrial safety, incident reporting and emergency broadcast platform (Expo/React Native + NestJS + PostgreSQL).
 
-> **Status: Phase 2 in progress.** See `docs/STATUS.md` for exactly what works and what does not.
+> **Status: backend complete for core flows; mobile app not started.** See `docs/STATUS.md` for exactly what works and what does not, and `docs/DEPLOYMENT.md` to deploy.
 
 ## Layout
 ```

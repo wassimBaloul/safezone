@@ -17,7 +17,7 @@
 - Seed: demo org "Plant North" (3 buildings, 6 floors, 8 departments, 13 zones with QR tokens, 9 users, 4 response teams).
 
 ## Not implemented yet
- analytics, **the entire mobile app**, offline queue, Docker image for the API, CI.
+ analytics, **the entire mobile app**, offline queue, (Dockerfile / render.yaml / CI template are written but not executed here — see DEPLOYMENT.md).
 
 ## Known limitations
 - **Run ONE API instance** until a Redis adapter is added: Socket.IO rooms are per-process. (The outbox worker is already multi-instance safe.)

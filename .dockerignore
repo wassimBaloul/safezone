@@ -1,0 +1,9 @@
+**/node_modules
+**/dist
+**/.expo
+**/.storage
+.git
+.env
+.env.*
+docs
+apps
