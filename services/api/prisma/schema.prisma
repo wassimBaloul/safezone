@@ -239,6 +239,7 @@ model User {
   incidents       Incident[]
   notifications   Notification[]
   acknowledgments EmergencyAcknowledgment[]
+  emergencyRecipients EmergencyRecipient[]
 
   @@unique([organizationId, employeeCode])
   @@unique([id, organizationId])
@@ -425,6 +426,7 @@ model EmergencyRecipient {
   userId            String         @map("user_id") @db.Uuid
   createdAt         DateTime       @default(now()) @map("created_at") @db.Timestamptz
   emergencyEvent    EmergencyEvent @relation(fields: [emergencyEventId], references: [id], onDelete: Cascade)
+  user              User           @relation(fields: [userId], references: [id])
 
   @@unique([emergencyEventId, userId])
   @@index([userId])

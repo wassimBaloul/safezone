@@ -20,7 +20,7 @@ export async function createTestDatabase(name: string): Promise<string> {
   return url;
 }
 
-export async function bootApp(databaseUrl: string): Promise<INestApplication> {
+export async function bootApp(databaseUrl: string, opts: { push?: unknown } = {}): Promise<INestApplication> {
   process.env.NODE_ENV = 'test';
   process.env.RATE_LIMIT_DISABLED = 'true';
   process.env.DATABASE_URL = databaseUrl;
@@ -29,7 +29,11 @@ export async function bootApp(databaseUrl: string): Promise<INestApplication> {
   resetEnvCache();
   const { AppModule } = await import('../src/app.module');
   const { configureApp } = await import('../src/app.setup');
-  const mod = await Test.createTestingModule({ imports: [AppModule] }).compile();
+  const { PUSH_PROVIDER } = await import('../src/push/push.provider');
+  const builder = Test.createTestingModule({ imports: [AppModule] });
+  // Tests never talk to a real push service; they inject a fake that records every message.
+  builder.overrideProvider(PUSH_PROVIDER).useValue(opts.push ?? new FakePush());
+  const mod = await builder.compile();
   const app = mod.createNestApplication();
   configureApp(app);
   await app.init();
@@ -46,3 +50,20 @@ export async function tokenFor(app: INestApplication, identifier: string) {
   return res.body.tokens.accessToken as string;
 }
 export const hash = (p: string) => argon2.hash(p, { type: argon2.argon2id });
+
+export class FakePush {
+  sent: { to: string; title: string; body: string; data: any; emergency: boolean }[] = [];
+  failTokens = new Set<string>();
+  permanentTokens = new Set<string>();
+  receipts = new Map<string, { status: 'ok' | 'error'; error?: string; permanent?: boolean }>();
+  private n = 0;
+  async send(messages: any[]) {
+    return messages.map((m) => {
+      if (this.permanentTokens.has(m.to)) return { ok: false, error: 'DeviceNotRegistered', permanent: true };
+      if (this.failTokens.has(m.to)) return { ok: false, error: 'provider unavailable' };
+      this.sent.push(m);
+      return { ok: true, ticketId: `ticket-${++this.n}` };
+    });
+  }
+  async getReceipts(ids: string[]) { return new Map(ids.filter((i) => this.receipts.has(i)).map((i) => [i, this.receipts.get(i)!])); }
+}

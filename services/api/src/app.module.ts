@@ -10,6 +10,8 @@ import { UsersModule } from './users/users.module';
 import { LocationsModule } from './locations/locations.module';
 import { IncidentsModule } from './incidents/incidents.module';
 import { NotificationsModule } from './notifications/notifications.module';
+import { EmergenciesModule } from './emergencies/emergencies.module';
+import { PushModule } from './push/push.module';
 import { DevicesController } from './devices/devices.controller';
 
 @Module({
@@ -17,7 +19,7 @@ import { DevicesController } from './devices/devices.controller';
       throttlers: [{ ttl: 60_000, limit: 120 }],
       // Test-only escape hatch; can never be active in production.
       skipIf: () => process.env.NODE_ENV !== 'production' && process.env.RATE_LIMIT_DISABLED === 'true',
-    }), PrismaModule, CommonModule, AuthModule, UsersModule, LocationsModule, NotificationsModule, IncidentsModule],
+    }), PrismaModule, CommonModule, AuthModule, UsersModule, LocationsModule, NotificationsModule, PushModule, IncidentsModule, EmergenciesModule],
   controllers: [HealthController, DevicesController],
   providers: [
     // Order matters: throttle -> authenticate -> authorize. Every route is private unless @Public().

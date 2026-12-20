@@ -39,8 +39,15 @@ Legend: ✅ implemented and tested · 🔜 planned (next phases)
 | ✅ | `POST /incidents/:id/acknowledge` · `/status` · `/assign` · `/notes` | transition table enforced, history recorded, resolve does not touch the emergency |
 | 🔜 | `POST /incidents/:id/attachments`, `GET /attachments/:id` | needs object storage |
 
-## Emergencies (🔜)
-`GET /emergencies/active`, `GET /emergencies/:id` (acknowledgment stats), `POST /emergencies/:id/{ack,instructions,all-clear}`.
+## Emergencies
+| | | |
+|---|---|---|
+| ✅ | `GET /emergencies/active` | **recovery endpoint**: open emergencies the user was targeted by (or supervises). Includes `acknowledgedByMe` |
+| ✅ | `GET /emergencies/recent-resolved` | last 24 h, so the "all clear" screen survives an app restart |
+| ✅ | `GET /emergencies/:id` | managers (`emergency:view` + building access) also get `tracking`: targeted / acknowledged / delivery breakdown / per-person list |
+| ✅ | `POST /emergencies/:id/ack` | idempotent; original acknowledgment time is kept |
+| ✅ | `POST /emergencies/:id/instructions` | `emergency:update`; bumps `version`, state `UPDATED`, notifies all recipients |
+| ✅ | `POST /emergencies/:id/all-clear` | `emergency:all_clear`; the only way to reach `RESOLVED`; 409 if already cleared |
 
 ## Notifications & devices
 | | | |

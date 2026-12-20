@@ -1,6 +1,6 @@
 # Status
 
-## Working and tested (29 e2e tests, real PostgreSQL)
+## Working and tested (39 tests: 34 e2e on real PostgreSQL + 5 provider unit tests)
 - Full DB schema (26 tables) with composite FKs for location integrity, partial indexes, CHECKs.
 - Auth: login (email or employee code), lockout, refresh rotation + reuse detection, logout, password reset flow, argon2id.
 - Global guards: throttling → JWT (+DB reload) → permission check; all routes private unless `@Public()`.
@@ -9,12 +9,18 @@
 - Incidents API: create with idempotency + server-side location validation, severity suggestion/override, role/building/org read scoping, acknowledge / assign / notes / status with enforced transitions and history.
 - Recipient planning (tests A–D): LOW→admins, HIGH→admins+safety managers, CRITICAL→emergency event + snapshot of all active users of the building, persisted notifications and delivery rows (`PENDING` per device, explicit `NO_DEVICE`), outbox row — all in one transaction.
 - Resolving an incident leaves the emergency untouched (tested).
+- **Outbox worker** (in-process, `FOR UPDATE SKIP LOCKED` + lease, tested for no double-send): moves emergencies CREATED → DISPATCHING → ACTIVE, sends pushes, records every attempt, retries with exponential backoff (max 8), revokes dead device tokens, upgrades SENT → DELIVERED from provider receipts.
+- Emergency API: active/recovery, acknowledge (idempotent), update instructions, all-clear, manager tracking view. Cross-building and cross-organization access returns 404.
+- Expo push provider over plain HTTPS: emergency channel `emergency`, high priority, `time-sensitive` on iOS. Request/response handling is unit-tested with a mocked `fetch`.
 - Seed: demo org "Plant North" (3 buildings, 6 floors, 8 departments, 13 zones with QR tokens, 9 users, 4 response teams).
 
 ## Not implemented yet
-Attachments/storage, **outbox worker + actual push sending** (emergencies stay in state `CREATED` until it exists), emergency acknowledge / update / all-clear endpoints and `GET /emergencies/active`, WebSockets, analytics, **the entire mobile app**, offline queue, Docker image for the API, CI.
+Attachments/storage, WebSockets (live updates), analytics, **the entire mobile app**, offline queue, Docker image for the API, CI.
 
 ## Known limitations
+- **The real Expo / FCM / APNs path has never been exercised.** It needs a real device + EAS build; the sandbox cannot reach Expo. Only the request shape is unit-tested.
+- Instruction updates do not reset acknowledgments (acknowledgment is per emergency, not per version).
+- Users assigned to a building *after* an emergency started are not added to that emergency's recipient snapshot.
 - Password-reset email/SMS: no provider.
 - Push, vibration, iOS Critical Alerts: cannot be verified without physical devices.
 - `prisma migrate` unusable in the build sandbox, so SQL migrations are hand-written.

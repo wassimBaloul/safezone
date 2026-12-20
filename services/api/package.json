@@ -23,7 +23,6 @@
     "@prisma/adapter-pg": "^7.10.1",
     "@prisma/client": "^7.10.1",
     "argon2": "^0.45.3",
-    "expo-server-sdk": "^8.0.0",
     "helmet": "^9.0.0",
     "pg": "^8.23.1",
     "prisma": "^7.10.1",
