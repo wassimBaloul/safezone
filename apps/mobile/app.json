@@ -1,0 +1,54 @@
+{
+  "expo": {
+    "name": "SafeZone",
+    "slug": "safezone",
+    "scheme": "safezone",
+    "version": "0.1.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "light",
+    "backgroundColor": "#F4F6F8",
+    "ios": {
+      "bundleIdentifier": "com.example.safezone",
+      "supportsTablet": false,
+      "infoPlist": {
+        "NSCameraUsageDescription": "SafeZone uses the camera to scan zone QR codes and to photograph incidents.",
+        "NSLocationWhenInUseUsageDescription": "SafeZone can use your location to help confirm the site you are reporting from."
+      }
+    },
+    "android": {
+      "package": "com.example.safezone",
+      "permissions": [
+        "CAMERA",
+        "VIBRATE",
+        "POST_NOTIFICATIONS"
+      ]
+    },
+    "plugins": [
+      "expo-router",
+      "expo-secure-store",
+      "expo-font",
+      [
+        "expo-camera",
+        {
+          "cameraPermission": "SafeZone uses the camera to scan zone QR codes and to photograph incidents."
+        }
+      ],
+      [
+        "expo-notifications",
+        {
+          "color": "#D92D35"
+        }
+      ],
+      [
+        "expo-image-picker",
+        {
+          "cameraPermission": "SafeZone uses the camera to photograph and film incidents.",
+          "photosPermission": "SafeZone attaches photos you choose to an incident report."
+        }
+      ]
+    ],
+    "extra": {
+      "eas": {}
+    }
+  }
+}

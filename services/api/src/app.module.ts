@@ -15,6 +15,7 @@ import { StorageModule } from './storage/storage.module';
 import { AttachmentsModule } from './attachments/attachments.module';
 import { RealtimeModule } from './realtime/realtime.module';
 import { PushModule } from './push/push.module';
+import { AnalyticsController } from './analytics/analytics.controller';
 import { DevicesController } from './devices/devices.controller';
 
 @Module({
@@ -23,7 +24,7 @@ import { DevicesController } from './devices/devices.controller';
       // Test-only escape hatch; can never be active in production.
       skipIf: () => process.env.NODE_ENV !== 'production' && process.env.RATE_LIMIT_DISABLED === 'true',
     }), PrismaModule, CommonModule, AuthModule, UsersModule, LocationsModule, NotificationsModule, RealtimeModule, PushModule, StorageModule, IncidentsModule, AttachmentsModule, EmergenciesModule],
-  controllers: [HealthController, DevicesController],
+  controllers: [HealthController, DevicesController, AnalyticsController],
   providers: [
     // Order matters: throttle -> authenticate -> authorize. Every route is private unless @Public().
     { provide: APP_GUARD, useClass: ThrottlerGuard },

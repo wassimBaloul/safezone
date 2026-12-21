@@ -25,7 +25,7 @@ export class AuthService {
     const id = identifier.trim();
     const candidates = await this.prisma.user.findMany({
       where: id.includes('@') ? { email: id.toLowerCase() } : { employeeCode: id },
-      include: { role: true, assignments: true },
+      include: { role: { include: { permissions: { include: { permission: true } } } }, assignments: { include: { building: true } }, department: { include: { floor: true, building: true } }, organization: true },
       take: 2,
     });
     // An employee code that exists in several organizations is ambiguous: refuse rather than guess.
@@ -109,7 +109,7 @@ export class AuthService {
   async me(userId: string) {
     const u = await this.prisma.user.findUniqueOrThrow({
       where: { id: userId },
-      include: { role: true, assignments: { include: { building: true } }, department: true },
+      include: { role: { include: { permissions: { include: { permission: true } } } }, assignments: { include: { building: true } }, department: { include: { floor: true, building: true } }, organization: true },
     });
     return this.publicUser(u);
   }
@@ -127,7 +127,12 @@ export class AuthService {
     return {
       id: u.id, organizationId: u.organizationId, employeeCode: u.employeeCode, email: u.email, fullName: u.fullName,
       role: u.role.key, allBuildings: u.allBuildings, locale: u.locale,
+      // For UI gating only. The server re-checks every permission on every request.
+      permissions: u.role.permissions.map((p: any) => p.permission.key).sort(),
       buildingIds: u.assignments.map((a: any) => a.buildingId),
+      buildings: u.assignments.map((a: any) => ({ id: a.building.id, name: a.building.name, code: a.building.code })),
+      organization: { id: u.organization.id, name: u.organization.name, emergencyOfflineProcedure: u.organization.emergencyOfflineProcedure },
+      department: u.department ? { id: u.department.id, name: u.department.name, floorName: u.department.floor.name, buildingName: u.department.building.name } : null,
     };
   }
 }

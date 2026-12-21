@@ -125,6 +125,8 @@ describe('Emergency lifecycle: dispatch, retry, acknowledge, update, all-clear',
     const marcus = await tokenFor(app, 'EMP-4092');
     const a1 = await api().post(`/api/v1/emergencies/${em.emergencyId}/ack`).set(auth(marcus)).expect(200);
     expect(a1.body.acknowledgedByMe).toBe(true); expect(a1.body.state).toBe('ACKNOWLEDGED_BY_USERS');
+    expect(new Date(a1.body.acknowledgedAt).getTime()).toBeGreaterThan(Date.now() - 60_000);
+    expect(a1.body.targetedCount).toBe(6);                          // a headcount is fine; the roster is not
     expect(a1.body.tracking).toBeUndefined();                       // workers never see the roster
     const first = await prisma.emergencyAcknowledgment.findFirstOrThrow({ where: { emergencyEventId: em.emergencyId, userId: await uid('Marcus Vance') } });
     await new Promise((r) => setTimeout(r, 15));

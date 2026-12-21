@@ -18,13 +18,13 @@ export class EmergenciesService {
 
   private canSupervise(u: AuthUser, buildingId: string) { return u.permissions.has('emergency:view') && canAccessBuilding(u, buildingId); }
 
-  private shape(e: any, ackedByMe?: boolean) {
+  private shape(e: any, ackedByMe?: boolean, ackedAt?: Date | null) {
     const z = e.incident.zone;
     return {
       id: e.id, state: e.state, version: e.version, instructions: e.instructions, startedAt: e.startedAt, resolvedAt: e.resolvedAt, allClearMessage: e.allClearMessage,
       incident: { id: e.incidentId, reference: incidentReference(e.incident), category: e.incident.category, categoryLabel: CATEGORY_LABEL[e.incident.category as keyof typeof CATEGORY_LABEL], severity: e.incident.severity },
       location: { building: z.building.name, floor: z.floor.name, department: z.department.name, zone: z.name, buildingId: e.buildingId, breadcrumb: `${z.building.name} • ${z.floor.name} • ${z.department.name} • ${z.name}` },
-      ...(ackedByMe === undefined ? {} : { acknowledgedByMe: ackedByMe }),
+      ...(ackedByMe === undefined ? {} : { acknowledgedByMe: ackedByMe, acknowledgedAt: ackedAt ?? null }),
     };
   }
 
@@ -41,9 +41,9 @@ export class EmergenciesService {
           ...(u.permissions.has('emergency:view') ? [u.allBuildings ? {} : { buildingId: { in: u.buildingIds } }] : []),
         ],
       },
-      include: { ...include, acknowledgments: { where: { userId: u.id }, select: { id: true } } }, orderBy: { startedAt: 'desc' },
+      include: { ...include, acknowledgments: { where: { userId: u.id }, select: { acknowledgedAt: true } } }, orderBy: { startedAt: 'desc' },
     });
-    return rows.map((r) => this.shape(r, r.acknowledgments.length > 0));
+    return rows.map((r) => this.shape(r, r.acknowledgments.length > 0, r.acknowledgments[0]?.acknowledgedAt));
   }
 
   /** Recently resolved emergencies for the user (so the "all clear" screen survives an app restart). */
@@ -65,7 +65,8 @@ export class EmergenciesService {
 
   async get(u: AuthUser, id: string) {
     const { e } = await this.load(u, id);
-    const base = this.shape(e, !!(await this.prisma.emergencyAcknowledgment.findUnique({ where: { emergencyEventId_userId: { emergencyEventId: id, userId: u.id } } })));
+    const mine = await this.prisma.emergencyAcknowledgment.findUnique({ where: { emergencyEventId_userId: { emergencyEventId: id, userId: u.id } } });
+    const base = { ...this.shape(e, !!mine, mine?.acknowledgedAt), targetedCount: await this.prisma.emergencyRecipient.count({ where: { emergencyEventId: id } }) };
     if (!this.canSupervise(u, e.buildingId)) return base;
     return { ...base, tracking: await this.tracking(id) };
   }

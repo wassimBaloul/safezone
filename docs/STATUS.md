@@ -1,6 +1,7 @@
 # Status
 
-## Working and tested (52 tests: 47 e2e on real PostgreSQL/sockets + 5 provider unit tests)
+## Backend: working and tested (60 tests: 55 e2e on real PostgreSQL/sockets + 5 provider unit tests)
+*(Correction: an earlier status said 39/52 tests including 5 provider unit tests; those 5 were not being run because of a Jest file pattern. They run and pass now.)*
 - Full DB schema (26 tables) with composite FKs for location integrity, partial indexes, CHECKs.
 - Auth: login (email or employee code), lockout, refresh rotation + reuse detection, logout, password reset flow, argon2id.
 - Global guards: throttling → JWT (+DB reload) → permission check; all routes private unless `@Public()`.
@@ -29,3 +30,25 @@
 - Password-reset email/SMS: no provider.
 - Push, vibration, iOS Critical Alerts: cannot be verified without physical devices.
 - `prisma migrate` unusable in the build sandbox, so SQL migrations are hand-written.
+
+
+## Mobile app (apps/mobile) — 57 tests, typecheck clean, Android bundle builds with Metro
+**Built and working against the real API (tested with mocked network in Jest; NOT yet run on a device or emulator):**
+- Splash, Login (validation, server-driven role routing, show/hide password), Password recovery + reset-code screen.
+- Role-based shells: Worker tabs (Home, Report, My Reports, Alerts, Profile) and an admin console (Dashboard, Incidents, More) with permission-gated data.
+- Worker Home (assigned site, live "Safe/Emergency/Offline" chip, recent reports), My Reports with status filters, Notifications (with local preferences), Profile & logout.
+- Report flow, all 4 steps from the designs: category -> severity (recommended pre-selected but changeable) -> location (building/floor/department/zone selects + QR scanner) -> details (description, camera/photo/video, notes) -> submitted.
+- Offline: report is saved on the device FIRST, sent with an idempotency key, retried on reconnect/foreground/30 s; never shown as submitted until the server confirms; offline CRITICAL shows "NO ALERT HAS BEEN SENT" + the organization's emergency procedure; site list is cached so a report can be filled in offline; draft survives app restart.
+- Emergency alert screen (design w09): real state (New / Ack'd / Updated / All-Clear), acknowledge with honest failure handling, vibration while unacknowledged, all-clear screen, recovery via `GET /emergencies/active`.
+- Admin dashboard (real analytics, active emergency with targeted / delivered / acknowledged shown separately), incident list with filters.
+
+**Not built yet (mobile):** push registration + notification tap handling, Android emergency channel setup, live WebSocket updates in the UI (screens poll every 8-30 s), admin incident management (acknowledge / assign / notes / status), emergency management screen (update instructions, all-clear, acknowledgment list), building/floor/department/zone management + QR generation, employee management, analytics & reports screens, forgot-password email delivery, i18n, app icon/splash assets, EAS config, Detox/device tests.
+**Important gap:** managers can *see* an emergency but cannot yet issue the all-clear or update instructions from the app (API supports it).
+
+**Deviations from the Stitch designs (deliberate):**
+- Login "Role Profile" selector only changes the button label; the account's real role decides the shell.
+- Splash shows real connectivity (ONLINE/OFFLINE) instead of a static "SITE READY"; avatar photos replaced by initials.
+- Worker home: the design's "Emergency demo" row and "Safety announcements" list are omitted (no server feature behind them yet).
+- Submitted screen: "All 142 personnel are receiving full-screen alerts" is replaced by a count of people *targeted* plus a note that delivery is tracked and not guaranteed.
+- The design's alert-state switcher is a read-only indicator of the real state; HTML selects are bottom-sheet pickers.
+- Profile: only device-local preferences; Spanish/French are not offered until translations exist.

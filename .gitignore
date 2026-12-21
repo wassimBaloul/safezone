@@ -8,3 +8,5 @@ generated/
 coverage/
 *.log
 .DS_Store
+.expo/
+web-build/

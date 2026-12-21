@@ -2,11 +2,11 @@
 
 Industrial safety, incident reporting and emergency broadcast platform (Expo/React Native + NestJS + PostgreSQL).
 
-> **Status: backend complete for core flows; mobile app not started.** See `docs/STATUS.md` for exactly what works and what does not, and `docs/DEPLOYMENT.md` to deploy.
+> **Status: backend complete for core flows; mobile app has auth, worker flows, offline reporting and the emergency alert; admin management screens still to come.** See `docs/STATUS.md` for exactly what works and what does not, and `docs/DEPLOYMENT.md` to deploy.
 
 ## Layout
 ```
-apps/mobile        Expo app (not started yet)
+apps/mobile        Expo app (see apps/mobile/README.md)
 services/api       NestJS API, Prisma schema, SQL migrations, tests
 packages/shared    shared types (not started yet)
 docs/              architecture, API, notifications, design reference

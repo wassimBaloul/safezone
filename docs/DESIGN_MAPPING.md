@@ -24,3 +24,6 @@ QR scanner · alert-acknowledged and "emergency resolved" states · worker incid
 - The login design has a "Role Profile" selector. Role must come from the server, so it will be shown as a UI hint only and the real role is always the one returned by `/auth/me`.
 - The worker-home "Emergency demo" row is a preview of the alert screen; it will be kept behind a development flag, not shown in production builds.
 - The design has a *Language* switcher (English/Español/Français); i18n is a later item.
+
+## Implementation status per screen
+See `docs/STATUS.md` (mobile section). Built: splash, login, recovery, w01-w10, a01 (dashboard) and a02 (incident list, read-only). Pending: a03 details actions, a04 buildings, a05 employees, a06 emergency broadcast management, a07 analytics, a08 settings extras.

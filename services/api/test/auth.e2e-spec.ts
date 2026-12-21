@@ -29,6 +29,11 @@ describe('Auth, RBAC and organization isolation', () => {
     expect(a.status).toBe(200);
     expect(a.body.user.role).toBe('WORKER');
     expect(a.body.user.passwordHash).toBeUndefined();
+    expect(a.body.user.permissions).toEqual(expect.arrayContaining(['incident:create', 'emergency:acknowledge']));
+    expect(a.body.user.permissions).not.toContain('user:manage');
+    expect(a.body.user.buildings[0]).toMatchObject({ code: 'A' });
+    expect(a.body.user.organization.emergencyOfflineProcedure).toMatch(/Assembly Point/);
+    expect(a.body.user.department).toMatchObject({ name: 'Production', buildingName: 'Building A — Main Assembly' });
     const b = await loginAs(app, 'EMP-4092');
     expect(b.status).toBe(200);
   });
