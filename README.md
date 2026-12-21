@@ -12,18 +12,32 @@ packages/shared    shared types (not started yet)
 docs/              architecture, API, notifications, design reference
 ```
 
-## Run the API locally
+## Run everything locally (Linux/macOS, Node >= 22)
+
+**1. PostgreSQL** (Docker or Podman; user/password/db below match `services/api/.env.example`):
 ```bash
-cp .env.example .env            # then edit the CHANGE_ME values
-docker compose up -d db         # PostgreSQL 16 (set POSTGRES_PASSWORD first)
+docker run -d --name safezone-db -e POSTGRES_USER=safezone -e POSTGRES_PASSWORD=devpass -e POSTGRES_DB=safezone -p 5432:5432 postgres:16
+# Fedora with Podman: same command with `podman` instead of `docker`
+```
+
+**2. API**
+```bash
 cd services/api
+cp .env.example .env            # then set JWT_ACCESS_SECRET (openssl rand -base64 48) and SEED_DEMO_PASSWORD
 npm install
-export DATABASE_URL=...         # same as in .env
-npm run prisma:generate
-npm run db:migrate              # applies prisma/migrations/*/migration.sql
-npm run db:seed                 # demo org; prints a one-time demo password
+npm run setup                   # prisma generate + migrate + seed demo data
 npm run start:dev               # http://localhost:3000/api/v1/health
 ```
+Demo logins (password = your `SEED_DEMO_PASSWORD`): worker `EMP-4092`, supervisor `EMP-2181`, safety manager `EMP-1024`, admin `owner@plantnorth.com`.
+
+**3. Mobile** (a phone on the same Wi-Fi with *Expo Go*, or an Android emulator / iOS simulator; the browser is not supported)
+```bash
+cd apps/mobile
+npm install
+echo 'EXPO_PUBLIC_API_URL=http://<your-computer-LAN-IP>:3000' > .env   # emulator: http://10.0.2.2:3000
+npx expo start -c               # scan the QR code with Expo Go
+```
+If the phone cannot reach the API, allow the ports in your firewall (Fedora: `sudo firewall-cmd --add-port=3000/tcp --add-port=8081/tcp`).
 
 ## Tests
 ```bash
