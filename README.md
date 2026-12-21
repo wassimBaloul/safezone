@@ -37,6 +37,8 @@ npm install
 echo 'EXPO_PUBLIC_API_URL=http://<your-computer-LAN-IP>:3000' > .env   # emulator: http://10.0.2.2:3000
 npx expo start -c               # scan the QR code with Expo Go
 ```
+**Cannot log in / "Invalid credentials"?** The seed runs only once, so changing `SEED_DEMO_PASSWORD` later has no effect by itself. Run `cd services/api && npm run db:demo-password` (sets the password for all demo users and clears lockouts: 5 wrong attempts lock an account for 15 minutes). Employee IDs are case-sensitive (`EMP-4092`).
+
 If the phone cannot reach the API, allow the ports in your firewall (Fedora: `sudo firewall-cmd --add-port=3000/tcp --add-port=8081/tcp`).
 
 ## Tests
