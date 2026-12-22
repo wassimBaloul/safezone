@@ -11,6 +11,7 @@ import { AppHeader, Screen } from '@/components/Screen';
 import { EmptyState, ErrorState } from '@/components/States';
 import { Text } from '@/components/Text';
 import { useApi } from '@/hooks/useApi';
+import { useRealtimeReload } from '@/realtime/RealtimeProvider';
 import { ROLE_LABEL } from '@/lib/format';
 import { shortBreadcrumb } from '@/lib/location';
 import { colors, radius, spacing } from '@/theme/tokens';
@@ -41,6 +42,7 @@ export default function AdminDashboard() {
   const reloadAll = useCallback(async () => { await Promise.all([summary.reload(), recent.reload(), active.reload()]); }, [summary, recent, active]);
   useFocusEffect(useCallback(() => { reloadAll(); // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []));
+  useRealtimeReload(reloadAll);
   if (!user) return null;
   const s = summary.data; const em = active.data; const t = em?.tracking;
 
@@ -57,7 +59,7 @@ export default function AdminDashboard() {
         </AppHeader>
       }>
       {em ? (
-        <Card tone="critical" onPress={() => router.push(`/emergency/${em.id}`)} style={{ gap: spacing.sm }} testID="active-emergency" accessibilityLabel="Active emergency. Open">
+        <Card tone="critical" onPress={() => router.push(can('emergency:view') ? `/emergency/console/${em.id}` : `/emergency/${em.id}`)} style={{ gap: spacing.sm }} testID="active-emergency" accessibilityLabel="Active emergency. Open">
           <View style={styles.row}><View style={styles.inline}><Icon name="emergency" size={18} color="onCriticalContainer" /><Text variant="label-sm" color="onCriticalContainer">ACTIVE EMERGENCY • {new Date(em.startedAt).toTimeString().slice(0, 5)}</Text></View><Icon name="arrow_forward" size={20} color="onCriticalContainer" /></View>
           <Text variant="title-lg" color="onCriticalContainer">{em.incident.categoryLabel} — {shortBreadcrumb(em.location.breadcrumb)}</Text>
           {t ? (

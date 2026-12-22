@@ -8,6 +8,7 @@ import { AppHeader, Screen } from '@/components/Screen';
 import { EmptyState, ErrorState, LoadingState } from '@/components/States';
 import { Text } from '@/components/Text';
 import { useApi } from '@/hooks/useApi';
+import { useRealtimeReload } from '@/realtime/RealtimeProvider';
 import { FILTERS, filterIncidents } from '@/lib/incidentFilters';
 import { colors, radius, spacing } from '@/theme/tokens';
 
@@ -21,6 +22,7 @@ export default function AdminIncidents() {
   const list = useApi(() => api.get<Paged<IncidentListItem>>(`/incidents?pageSize=100${sev === 'ALL' ? '' : `&severity=${sev}`}`), [sev]);
   useFocusEffect(useCallback(() => { list.reload(); // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []));
+  useRealtimeReload(list.reload, ['incident.created', 'incident.updated', 'resync']);
   const shown = useMemo(() => filterIncidents(list.data?.items ?? [], status), [list.data, status]);
 
   const pill = (on: boolean) => [styles.pill, on ? { backgroundColor: colors.primary } : { backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.outlineVariant }];

@@ -29,6 +29,9 @@ const uuid = () => new ParseUUIDPipe();
 export class IncidentsController {
   constructor(private svc: IncidentsService) {}
 
+  @RequirePermissions('incident:assign') @Get('teams')
+  teams(@CurrentUser() u: AuthUser) { return this.svc.listTeams(u); }
+
   @Get('severity-suggestion')
   suggestion(@Query(new ZodPipe(suggest)) q: z.infer<typeof suggest>) { return this.svc.suggestSeverity(q.category); }
 

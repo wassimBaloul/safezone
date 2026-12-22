@@ -167,6 +167,13 @@ describe('Incidents, severity, recipients and emergency creation', () => {
     expect(done.body.status).toBe('RESOLVED');
     expect(done.body.history.map((h: any) => `${h.previousStatus}>${h.newStatus}`)).toEqual(['null>SUBMITTED', 'SUBMITTED>ACKNOWLEDGED', 'ACKNOWLEDGED>ACTION_IN_PROGRESS', 'ACTION_IN_PROGRESS>RESOLVED']);
     expect(done.body.teams[0].name).toBe('Hazmat Response');
+    expect(done.body.history.every((h: any) => h.changedByName && h.changedByName !== 'Unknown')).toBe(true);
+    expect(done.body.history[0].changedByName).toBe('Marcus Vance');
+    expect(done.body.notes[0].authorName).toBe('Elena Rostova');
+    const teams = await api().get('/api/v1/incidents/teams').set(auth(elena)).expect(200);
+    expect(teams.body.map((t: any) => t.name)).toEqual(['Electrical Crew', 'Hazmat Response', 'Maint. Team A', 'Maint. Team B']);
+    await api().get('/api/v1/incidents/teams').set(auth(marcus)).expect(403);
+    await api().get('/api/v1/incidents/teams').set(auth(priya)).expect(403);
     await api().post(`/api/v1/incidents/${criticalId}/status`).set(auth(elena)).send({ status: 'ACTION_IN_PROGRESS' }).expect(409); // terminal
 
     const ev = await prisma.emergencyEvent.findUniqueOrThrow({ where: { id: emergencyId } });

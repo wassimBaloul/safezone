@@ -26,4 +26,4 @@ QR scanner · alert-acknowledged and "emergency resolved" states · worker incid
 - The design has a *Language* switcher (English/Español/Français); i18n is a later item.
 
 ## Implementation status per screen
-See `docs/STATUS.md` (mobile section). Built: splash, login, recovery, w01-w10, a01 (dashboard) and a02 (incident list, read-only). Pending: a03 details actions, a04 buildings, a05 employees, a06 emergency broadcast management, a07 analytics, a08 settings extras.
+See `docs/STATUS.md` (mobile section). Built: splash, login, recovery, w01-w10, a01 dashboard, a02 incident list, a03 incident details + actions, a06 emergency console, a08 profile/settings (basic). Pending: a04 buildings, a05 employees, a07 analytics screens.

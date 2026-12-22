@@ -35,6 +35,7 @@ Legend: ✅ implemented and tested · 🔜 planned (next phases)
 |---|---|---|
 | ✅ | `GET /incidents/severity-suggestion?category=` | suggestion only |
 | ✅ | `POST /incidents` | header `Idempotency-Key` required. 201 created / 200 replay. Description optional only for CRITICAL |
+| ✅ | `GET /incidents/teams` | `incident:assign`; organization's response teams |
 | ✅ | `GET /incidents/mine`, `GET /incidents`, `GET /incidents/:id` | filters: severity, status, buildingId, search, page, pageSize. Scoped by role/building/org; out-of-scope = 404 |
 | ✅ | `POST /incidents/:id/acknowledge` · `/status` · `/assign` · `/notes` | transition table enforced, history recorded, resolve does not touch the emergency |
 | ✅ | `POST /incidents/:id/attachments` | multipart field `file`. Type decided from file **content** (JPEG/PNG/WebP/HEIC photos ≤12 MB, MP4/MOV ≤40 MB), max 8 per incident, reporter or in-scope manager, not on closed incidents |
@@ -71,3 +72,8 @@ Socket.IO namespace `/realtime`. Connect with `auth: { token: <access token> }`;
 
 ## Analytics (🔜)
 `GET /analytics/summary?period=`.
+
+## Analytics
+| | | |
+|---|---|---|
+| ✅ | `GET /analytics/summary?period=week|month|quarter` | `analytics:view`; scoped to the caller's organization and buildings |

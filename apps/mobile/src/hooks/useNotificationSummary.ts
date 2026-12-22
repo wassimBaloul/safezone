@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { api } from '@/api/client';
 import type { NotificationItem } from '@/api/types';
+import { useRealtimeReload } from '@/realtime/RealtimeProvider';
 
 /** Unread count + items, refreshed on an interval (realtime events will also call `reload`). */
 export function useNotificationSummary(intervalMs = 30_000) {
@@ -11,5 +12,6 @@ export function useNotificationSummary(intervalMs = 30_000) {
     catch (e) { if (alive.current) setState((s) => ({ ...s, error: e as Error, loading: false })); }
   }, []);
   useEffect(() => { alive.current = true; reload(); const t = setInterval(reload, intervalMs); return () => { alive.current = false; clearInterval(t); }; }, [reload, intervalMs]);
+  useRealtimeReload(reload, ['notification.new', 'resync']);
   return { ...state, reload };
 }

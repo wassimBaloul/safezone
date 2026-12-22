@@ -32,7 +32,7 @@
 - `prisma migrate` unusable in the build sandbox, so SQL migrations are hand-written.
 
 
-## Mobile app (apps/mobile) — 57 tests, typecheck clean, Android bundle builds with Metro
+## Mobile app (apps/mobile) — 87 tests, typecheck clean, Android bundle builds with Metro
 **Built and working against the real API (tested with mocked network in Jest; NOT yet run on a device or emulator):**
 - Splash, Login (validation, server-driven role routing, show/hide password), Password recovery + reset-code screen.
 - Role-based shells: Worker tabs (Home, Report, My Reports, Alerts, Profile) and an admin console (Dashboard, Incidents, More) with permission-gated data.
@@ -42,8 +42,12 @@
 - Emergency alert screen (design w09): real state (New / Ack'd / Updated / All-Clear), acknowledge with honest failure handling, vibration while unacknowledged, all-clear screen, recovery via `GET /emergencies/active`.
 - Admin dashboard (real analytics, active emergency with targeted / delivered / acknowledged shown separately), incident list with filters.
 
-**Not built yet (mobile):** push registration + notification tap handling, Android emergency channel setup, live WebSocket updates in the UI (screens poll every 8-30 s), admin incident management (acknowledge / assign / notes / status), emergency management screen (update instructions, all-clear, acknowledgment list), building/floor/department/zone management + QR generation, employee management, analytics & reports screens, forgot-password email delivery, i18n, app icon/splash assets, EAS config, Detox/device tests.
-**Important gap:** managers can *see* an emergency but cannot yet issue the all-clear or update instructions from the app (API supports it).
+**Added in round 2 (also tested with mocks, not on a device):**
+- Emergency console (design a06): targeted / confirmed-delivered / sent / unreachable / acknowledged as separate numbers, list of people to contact by radio, push updated instructions, explicit confirmation dialog for the all-clear, view-only mode for supervisors.
+- Incident management on the incident screen (design a03): acknowledge, assign team, update status, resolve (extra warning for CRITICAL that the emergency stays active), reject with reason, investigation notes / corrective actions, audit history with names, private photo thumbnails + viewer. Buttons are shown per permission; the server re-checks every call.
+- Live updates: one authenticated Socket.IO connection; resyncs from REST on every connect, refreshes the token and reconnects when the server closes the socket, opens the full-screen alert when an emergency is created/updated (never while filing a report). Screens reload on events; 30 s polling stays as a fallback.
+
+**Not built yet (mobile):** push registration + notification tap handling + Android emergency channel, building/floor/department/zone management + QR generation, employee management, analytics & reports screens, video playback, forgot-password email delivery, i18n, app icon/splash assets, EAS config, device-level (Detox) tests.
 
 **Deviations from the Stitch designs (deliberate):**
 - Login "Role Profile" selector only changes the button label; the account's real role decides the shell.

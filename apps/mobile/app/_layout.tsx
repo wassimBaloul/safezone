@@ -10,6 +10,7 @@ import { Inter_400Regular, Inter_600SemiBold } from '@expo-google-fonts/inter';
 import { SourceCodePro_600SemiBold } from '@expo-google-fonts/source-code-pro';
 import { AuthProvider } from '@/auth/AuthProvider';
 import { QueueProvider } from '@/offline/QueueProvider';
+import { RealtimeProvider } from '@/realtime/RealtimeProvider';
 import { colors } from '@/theme/tokens';
 
 export default function RootLayout() {
@@ -20,8 +21,10 @@ export default function RootLayout() {
       <SafeAreaProvider>
         <AuthProvider>
           <QueueProvider>
+          <RealtimeProvider>
           <StatusBar style="dark" />
           <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.background }, animation: 'fade_from_bottom', animationDuration: 200 }} />
+          </RealtimeProvider>
           </QueueProvider>
         </AuthProvider>
       </SafeAreaProvider>

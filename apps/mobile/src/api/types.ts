@@ -42,3 +42,13 @@ export interface CreatedIncident {
   id: string; reference: string; category: IncidentCategory; categoryLabel: string; severity: Severity; status: IncidentStatus; createdAt: string;
   location: { breadcrumb: string; buildingId: string }; emergency: { id: string; state: string } | null;
 }
+
+export interface IncidentDetail extends IncidentListItem {
+  history: { id: string; previousStatus: IncidentStatus | null; newStatus: IncidentStatus; comment: string | null; createdAt: string; changedByName: string }[];
+  notes: { id: string; body: string; isCorrectiveAction: boolean; createdAt: string; authorName: string }[];
+  attachments: { id: string; kind: 'PHOTO' | 'VIDEO' | 'OTHER'; mimeType: string; sizeBytes: number; originalName: string | null }[];
+  teams: { id: string; name: string }[];
+  emergency: { id: string; state: string } | null;
+  resolutionDetails: string | null;
+}
+export interface ResponseTeam { id: string; name: string }

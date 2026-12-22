@@ -11,6 +11,7 @@ import { SyncBanner } from '@/components/SyncBanner';
 import { EmptyState, ErrorState, LoadingState } from '@/components/States';
 import { Text } from '@/components/Text';
 import { useApi } from '@/hooks/useApi';
+import { useRealtimeReload } from '@/realtime/RealtimeProvider';
 import { FILTERS, filterIncidents } from '@/lib/incidentFilters';
 import { colors, radius, spacing } from '@/theme/tokens';
 
@@ -22,6 +23,7 @@ export default function MyReports() {
   const list = useApi(() => api.get<Paged<IncidentListItem>>('/incidents/mine?pageSize=100'));
   useFocusEffect(useCallback(() => { list.reload(); // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []));
+  useRealtimeReload(list.reload, ['incident.updated', 'notification.new', 'resync']);
   const shown = useMemo(() => filterIncidents(list.data?.items ?? [], filter), [list.data, filter]);
 
   return (

@@ -14,6 +14,7 @@ import { EmptyState, ErrorState } from '@/components/States';
 import { Text } from '@/components/Text';
 import { useApi } from '@/hooks/useApi';
 import { useNotificationSummary } from '@/hooks/useNotificationSummary';
+import { useRealtimeReload } from '@/realtime/RealtimeProvider';
 import { greeting, initials } from '@/lib/format';
 import { shortBreadcrumb } from '@/lib/location';
 import { assignedSiteLabel } from '@/lib/site';
@@ -30,6 +31,7 @@ export default function WorkerHome() {
   const reloadAll = useCallback(async () => { await Promise.all([mine.reload(), active.reload(), notes.reload()]); }, [mine, active, notes]);
   useFocusEffect(useCallback(() => { reloadAll(); // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []));
+  useRealtimeReload(reloadAll);
   const onRefresh = async () => { setRefreshing(true); await reloadAll(); setRefreshing(false); };
   if (!user) return null;
 

@@ -27,6 +27,8 @@ jest.mock('expo-router', () => {
     __router: router,
     useRouter: () => router,
     useLocalSearchParams: jest.fn(() => ({})),
+    usePathname: jest.fn(() => '/'),
+    useRootNavigationState: () => ({ key: 'root' }),
     useFocusEffect: (cb: () => void | (() => void)) => { React.useEffect(() => cb(), []); },
     Redirect: ({ href }: { href: string }) => React.createElement(Text, { testID: 'redirect' }, `redirect:${href}`),
     Link: ({ children }: any) => children,

@@ -8,6 +8,7 @@ import { homeFor, useAuth } from '@/auth/AuthProvider';
 import { Icon } from '@/components/Icon';
 import { Text } from '@/components/Text';
 import { useApi } from '@/hooks/useApi';
+import { useRealtimeReload } from '@/realtime/RealtimeProvider';
 import { alertHeadline, alertStage, locationCells, shouldVibrate, STAGES } from '@/lib/emergency';
 import { colors, radius, spacing } from '@/theme/tokens';
 
@@ -22,9 +23,10 @@ export default function EmergencyAlert() {
   const [busy, setBusy] = useState(false);
   const [ackError, setAckError] = useState<string | null>(null);
 
-  // Keep fresh until realtime is wired into this screen; the database stays the source of truth.
-  useFocusEffect(useCallback(() => { const t = setInterval(reload, 8000); return () => clearInterval(t); }, [reload]));
+  // Realtime signals refresh this screen; a slow poll is the fallback if the socket is down. The database is the source of truth.
+  useFocusEffect(useCallback(() => { const t = setInterval(reload, 30_000); return () => clearInterval(t); }, [reload]));
 
+  useRealtimeReload(reload, ['emergency.updated', 'emergency.resolved', 'emergency.created', 'resync']);
   const vibrate = data ? shouldVibrate(data) : false;
   useEffect(() => {
     if (vibrate) Vibration.vibrate([0, 600, 300, 600, 300, 600], true); else Vibration.cancel();
@@ -115,6 +117,7 @@ export default function EmergencyAlert() {
             {busy ? <ActivityIndicator color={colors.critical} /> : <><Icon name="check_circle" size={24} color="critical" /><Text variant="title-lg" color="critical">Acknowledge Alert</Text></>}
           </Pressable>
         ) : null}
+        {user?.permissions.includes('emergency:view') ? <Pressable accessibilityRole="button" onPress={() => router.push(`/emergency/console/${id}`)} style={styles.footBtn} testID="open-console"><Icon name="campaign" size={24} /><Text variant="title-lg">Open Emergency Console</Text></Pressable> : null}
         <Pressable accessibilityRole="button" onPress={goHome} style={styles.footBtn} testID="return-home"><Icon name="home" size={24} /><Text variant="title-lg">Return to {user?.role === 'WORKER' ? 'Worker ' : ''}Home</Text></Pressable>
       </View>
     </View>

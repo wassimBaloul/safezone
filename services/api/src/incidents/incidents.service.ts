@@ -34,6 +34,9 @@ const listInclude = {
 export class IncidentsService {
   constructor(private prisma: PrismaService, private locations: LocationsService, private notifications: NotificationsService, private audit: AuditService, private realtime: RealtimeService) {}
 
+  /** Response teams a manager can assign. Organization-scoped. */
+  listTeams(user: AuthUser) { return this.prisma.responseTeam.findMany({ where: { organizationId: user.organizationId }, select: { id: true, name: true }, orderBy: { name: 'asc' } }); }
+
   suggestSeverity(category: IncidentCategory) { return { category, suggested: SUGGESTED_SEVERITY[category], note: 'Suggestion only; the reporter decides.' }; }
 
   // ---------------------------------------------------------------- create
@@ -180,7 +183,14 @@ export class IncidentsService {
       },
     });
     if (!row) throw new NotFoundException(); // also covers other organizations and out-of-scope buildings
-    return { ...this.shape(row), history: row.history, notes: row.notes, attachments: row.attachments.map((a) => ({ ...a, sizeBytes: Number(a.sizeBytes) })),
+    const people = await this.prisma.user.findMany({
+      where: { id: { in: [...new Set([...row.history.map((h) => h.changedBy), ...row.notes.map((n) => n.authorId)])] }, organizationId: user.organizationId },
+      select: { id: true, fullName: true },
+    });
+    const nameOf = new Map(people.map((p) => [p.id, p.fullName]));
+    return { ...this.shape(row),
+      history: row.history.map((h) => ({ ...h, changedByName: nameOf.get(h.changedBy) ?? 'Unknown' })),
+      notes: row.notes.map((n) => ({ ...n, authorName: nameOf.get(n.authorId) ?? 'Unknown' })), attachments: row.attachments.map((a) => ({ ...a, sizeBytes: Number(a.sizeBytes) })),
       teams: row.teams.map((t) => ({ id: t.team.id, name: t.team.name, assignedAt: t.assignedAt })), emergency: row.emergency, resolutionDetails: row.resolutionDetails };
   }
 

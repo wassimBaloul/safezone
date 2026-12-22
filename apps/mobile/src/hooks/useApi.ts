@@ -19,5 +19,5 @@ export function useApi<T>(load: () => Promise<T>, deps: unknown[] = []) {
   useEffect(() => { alive.current = true; reload(); return () => { alive.current = false; }; // eslint-disable-next-line react-hooks/exhaustive-deps
   }, deps);
 
-  return { data, error, loading, reload };
+  return { data, error, loading, reload, setData };
 }
