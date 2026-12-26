@@ -1,6 +1,7 @@
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import { api, ApiError, request, setSessionLostHandler } from '@/api/client';
 import { session } from '@/api/session';
+import { unregisterDevice } from '@/push/push';
 import type { RoleKey, Tokens, User } from '@/api/types';
 
 type State = { status: 'loading' } | { status: 'signedOut' } | { status: 'signedIn'; user: User; offline: boolean };
@@ -49,6 +50,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
   const logout = useCallback(async () => {
+    await unregisterDevice(); // while the session is still valid, so this phone stops receiving THIS user's alerts
     const refreshToken = await session.getRefresh();
     if (refreshToken) { try { await request('/auth/logout', { method: 'POST', body: { refreshToken }, auth: false, timeoutMs: 5000 }); } catch { /* best effort: local sign-out must always succeed */ } }
     await session.clear();

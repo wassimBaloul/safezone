@@ -11,3 +11,8 @@ coverage/
 .expo/
 web-build/
 .storage/
+google-services.json
+GoogleService-Info.plist
+*.p8
+*.p12
+service-account*.json

@@ -32,7 +32,7 @@
 - `prisma migrate` unusable in the build sandbox, so SQL migrations are hand-written.
 
 
-## Mobile app (apps/mobile) — 87 tests, typecheck clean, Android bundle builds with Metro
+## Mobile app (apps/mobile) — 113 tests, typecheck clean, Android bundle builds with Metro
 **Built and working against the real API (tested with mocked network in Jest; NOT yet run on a device or emulator):**
 - Splash, Login (validation, server-driven role routing, show/hide password), Password recovery + reset-code screen.
 - Role-based shells: Worker tabs (Home, Report, My Reports, Alerts, Profile) and an admin console (Dashboard, Incidents, More) with permission-gated data.
@@ -47,7 +47,12 @@
 - Incident management on the incident screen (design a03): acknowledge, assign team, update status, resolve (extra warning for CRITICAL that the emergency stays active), reject with reason, investigation notes / corrective actions, audit history with names, private photo thumbnails + viewer. Buttons are shown per permission; the server re-checks every call.
 - Live updates: one authenticated Socket.IO connection; resyncs from REST on every connect, refreshes the token and reconnects when the server closes the socket, opens the full-screen alert when an emergency is created/updated (never while filing a report). Screens reload on events; 30 s polling stays as a fallback.
 
-**Not built yet (mobile):** push registration + notification tap handling + Android emergency channel, building/floor/department/zone management + QR generation, employee management, analytics & reports screens, video playback, forgot-password email delivery, i18n, app icon/splash assets, EAS config, device-level (Detox) tests.
+**Added in round 3 — push notifications (code complete, delivery NOT verified on a device; see docs/PUSH_SETUP.md):**
+- Backend: Expo-token validation, `POST /devices/test` (self-test through the real outbox/worker path). 64 API tests.
+- App: Android `emergency` channel, permission + token registration with a status for every failure mode (Expo Go, simulator, denied, no EAS project, error), tap-to-open incl. cold start and tap-before-sign-in, unregister on sign-out, push status + test button on the Profile screen, EAS profiles, `expo-dev-client`, iOS time-sensitive entitlement.
+- Needs YOU: Expo/EAS project, Firebase (FCM V1) credentials, Apple Developer account (APNs), a physical phone. iOS Critical Alerts need Apple's approval and are not enabled.
+
+**Not built yet (mobile):** building/floor/department/zone management + QR generation, employee management, analytics & reports screens, video playback, forgot-password email delivery, i18n, app icon/splash assets, EAS config, device-level (Detox) tests.
 
 **Deviations from the Stitch designs (deliberate):**
 - Login "Role Profile" selector only changes the button label; the account's real role decides the shell.

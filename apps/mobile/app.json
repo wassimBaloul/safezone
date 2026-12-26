@@ -13,6 +13,9 @@
       "infoPlist": {
         "NSCameraUsageDescription": "SafeZone uses the camera to scan zone QR codes and to photograph incidents.",
         "NSLocationWhenInUseUsageDescription": "SafeZone can use your location to help confirm the site you are reporting from."
+      },
+      "entitlements": {
+        "com.apple.developer.usernotifications.time-sensitive": true
       }
     },
     "android": {
@@ -34,16 +37,16 @@
         }
       ],
       [
-        "expo-notifications",
-        {
-          "color": "#D92D35"
-        }
-      ],
-      [
         "expo-image-picker",
         {
           "cameraPermission": "SafeZone uses the camera to photograph and film incidents.",
           "photosPermission": "SafeZone attaches photos you choose to an incident report."
+        }
+      ],
+      [
+        "expo-notifications",
+        {
+          "color": "#D92D35"
         }
       ]
     ],

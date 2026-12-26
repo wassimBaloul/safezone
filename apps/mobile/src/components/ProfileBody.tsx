@@ -1,6 +1,10 @@
 import React from 'react';
 import { StyleSheet, Switch, View } from 'react-native';
+import { Linking } from 'react-native';
 import { useRouter } from 'expo-router';
+import { api, ApiError } from '@/api/client';
+import { STATUS_TEXT } from '@/push/push';
+import { usePush } from '@/push/PushProvider';
 import { useAuth } from '@/auth/AuthProvider';
 import { Button } from '@/components/Button';
 import { Chip } from '@/components/Badge';
@@ -14,6 +18,13 @@ export function ProfileBody() {
   const router = useRouter();
   const { user, logout } = useAuth();
   const { prefs, update } = usePrefs();
+  const push = usePush();
+  const [testMsg, setTestMsg] = React.useState<string | null>(null);
+  const sendTest = async () => {
+    setTestMsg(null);
+    try { const r = await api.post<{ queued: boolean; message: string }>('/devices/test'); setTestMsg(r.queued ? 'Test sent. It should arrive within a few seconds. If it does not, push is not working on this device.' : r.message); }
+    catch (e) { setTestMsg(e instanceof ApiError && e.isNetwork ? 'No connection.' : 'Could not send the test.'); }
+  };
   if (!user) return null;
   const building = user.department?.buildingName ?? user.buildings[0]?.name ?? '—';
   return (
@@ -55,6 +66,16 @@ export function ProfileBody() {
           <Switch testID="pref-announce" value={prefs.safetyAnnouncements} onValueChange={(v) => update({ safetyAnnouncements: v })} trackColor={{ true: colors.primary, false: colors.outlineVariant }} accessibilityLabel="Safety announcements" />
         </View>
         <Text variant="label-sm" color="onSurfaceVariant">These choices control what this app shows. Emergency alerts cannot be turned off.</Text>
+      </Card>
+
+      <Card style={{ gap: spacing.sm }} testID="push-card">
+        <Text variant="title-md">Push Notifications</Text>
+        <Text variant="label-lg" color={push.status === 'registered' ? 'successText' : push.status === 'unknown' ? 'onSurfaceVariant' : 'critical'} testID="push-status">{STATUS_TEXT[push.status].title}</Text>
+        <Text variant="body-md" color="onSurfaceVariant">{STATUS_TEXT[push.status].detail}</Text>
+        {push.status === 'denied' ? <Button label="Open system settings" size="md" variant="secondary" onPress={() => Linking.openSettings()} testID="push-settings" /> : null}
+        {push.status === 'error' || push.status === 'no-project' ? <Button label="Try again" size="md" variant="secondary" onPress={push.retry} testID="push-retry" /> : null}
+        {push.status === 'registered' ? <Button label="Send test notification" size="md" variant="secondary" onPress={sendTest} testID="push-test" /> : null}
+        {testMsg ? <Text variant="label-md" testID="push-test-result">{testMsg}</Text> : null}
       </Card>
 
       <Card style={{ gap: spacing.xs }}>

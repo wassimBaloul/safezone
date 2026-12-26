@@ -12,11 +12,12 @@ npm start
 ```
 - **Expo Go** is enough to try login, reporting, QR scan and the screens.
 - **Push notifications, the Android emergency channel and vibration need a development build on a physical device** (`eas build --profile development`); they do not work in Expo Go. iOS needs an Apple Developer account; Critical Alerts additionally need Apple's entitlement approval (see `docs/NOTIFICATIONS.md`).
+- Step-by-step push setup (Expo project, Firebase, Apple, checklist): `docs/PUSH_SETUP.md`.
 - Change `ios.bundleIdentifier` / `android.package` in `app.json` (currently `com.example.safezone`) before building.
 
 ## Checks
 ```bash
-npm run typecheck && npm test        # 57 tests
+npm run typecheck && npm test        # 113 tests
 npm run bundle:check                 # Metro bundles the Android app to Hermes bytecode
 ```
 
